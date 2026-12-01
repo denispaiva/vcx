@@ -121,6 +121,13 @@
       "title": "Resolver los avisos altos de grpc-js y decode-uri-component en Teyst (solera-teyst#366)",
       "paths": [],
       "reviewAt": "2026-12-10"
+    },
+    {
+      "id": "solera-secrets-cloudbuild",
+      "decision": "solera · docs/migration/2026-11-15-ci-dual-platform-trial.md (decisiones al cierre de noviembre, punto 3; D7)",
+      "title": "Decidir si `secrets` pasa de Actions a Cloud Build con el resultado de C5 o registrar el descarte",
+      "paths": [],
+      "reviewAt": "2026-12-06"
     }
   ]
 }
