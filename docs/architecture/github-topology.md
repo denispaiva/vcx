@@ -16,8 +16,8 @@ Etiquetas: [H] hecho medido; [I] interpretación; [P] propuesta.
 | `brix` | Espejo de solo lectura de `vc/brix` | `main` | 2026-09-14 | Su descripción dice que la fuente es `vc/brix` en `blends` y que no se commitea ahí; `brix.config.json` del precursor lo declara como `graduate.remote` |
 | `pinot-index` | Espejo de `vc/pinot-index`, resguardo del código de producción | `main` | 2026-09-12 | Detenido desde septiembre |
 | `teyst-blends` | Repositorio canónico de Teyst desde el 2026-11-05, según VCX-D049; antes, espejo de `vc/teyst` | `main` | 2026-11-05 | Migración en curso; el deploy sigue en `blends`. Es distinto del `Teyst` heredado |
-| `Teyst` | Repositorio heredado, anterior a `vc/teyst` | `main` | 2026-08-20 | Bajo el estándar de mantenimiento mínimo del precursor |
-| `syrah` | Repositorio heredado, deprecado | `pilot` | 2026-10-31 | Recibe commits automáticos de «baseline diario»: hay un escritor activo fuera de `blends` |
+| `Teyst` | Repositorio heredado, anterior a `vc/teyst` | `main` | 2026-08-20 | Bajo el estándar de mantenimiento mínimo del precursor. Archivado el 2026-12-01 por VCX-D082 |
+| `syrah` | Repositorio heredado, deprecado | `pilot` | 2026-10-31 | Recibe commits automáticos de «baseline diario»: hay un escritor activo fuera de `blends`. Archivado el 2026-12-01 por VCX-D082, lo que detuvo ese workflow |
 | `merlot` | Repositorio heredado, deprecado | `main` | 2026-02-18 | Sin actividad |
 | `TintumHero` | Web oficial de Tintum | `main` | 2026-02-05 | Fuera del portfolio y de esta migración |
 
@@ -43,7 +43,8 @@ Un repositorio por producto y por proyecto, organizados localmente bajo `vcx/` y
 | `cellar` | Producto Cellar: modelo de iniciativa, plantillas, contrato de conducción | `vcx/cellar/`, documentación nueva | Crear vacío y público cuando el paso 3 del mapa se autorice | D, adelantable |
 | Un repositorio por proyecto: `solera-teyst`, `solera-melquisedec`, `solera-pinot-index`, `solera-salmanazar` | Código de cada proyecto | `vc/<proyecto>/` de `blends`, con historia del subárbol | Prefijo `solera-` por VCX-D057, con checkout `vcx/solera/<proyecto>/`. `teyst-blends` es el canónico de Teyst por VCX-D049 y se renombra a `solera-teyst`; `pinot-index` es candidato a canónico por el mismo criterio que `brix` y, si se reutiliza, se renombra; Melquisedec y Salmanazar nacen nuevos con el prefijo. Cada uno lleva sus workflows de despliegue | D, por proyecto |
 | Un repositorio por instancia de Cellar | Custodia del portfolio: proyectos vivos, iniciativas, decisiones, evidencia, FinOps, `queue` del portfolio, despliegues | La primera es el precursor `blends`, continuado y renombrado con su historial íntegro (VCX-D026 enmendada) | Privado; no nace, se renombra en el paso 2 de la secuencia de VCX-D032. Nombre `solera` por VCX-D009, elegido el 2026-11-01; checkout `vcx/solera/`, por VCX-D036; A desde el renombre, el responsable del portfolio por VCX-D034 | B, renombre en el paso 2 |
-| `Teyst`, `syrah`, `merlot` | Heredados | Sin cambio | No se tocan; el estándar de mantenimiento mínimo sigue rigiendo desde Blends | Ninguna |
+| `Teyst`, `syrah` | Heredados | Sin cambio de contenido | Archivados el 2026-12-01 por VCX-D082, privados y con su historia; se desarchivan solo ante rotura efectiva. `Teyst` tiene historia propia, no contenida en `solera-teyst`: no se borra | Ejecutada el 2026-12-01 |
+| `merlot` | Heredado | Sin cambio | Sigue sin archivar hasta revisar si quedan recursos suyos en GCP (Pub/Sub y BigQuery en dev y prod, según su README); archivar el repositorio no los apaga | Pendiente de esa revisión |
 | `solera-tintum` | Web oficial de Tintum (`hello/`), pitch y roadmap de la empresa | `TintumHero`, renombrado el 2026-11-12 | Proyecto de Solera por VCX-D068, privado, con checkout `vcx/solera/tintum/`. Antes estaba fuera del portfolio; desde el 2026-11-11 versiona el deck de `hello.tintum.app` (VCX-D061). Los enlaces viejos a `TintumHero` redirigen | Ejecutada el 2026-11-12 |
 
 [I] Los espejos existentes ya materializan en GitHub la frontera que VCX-D025 pide: una subcarpeta de `blends`, exportada con historia propia, en un repositorio separado. La extracción canónica repite ese mecanismo con dos diferencias: el repositorio destino pasa a ser fuente editable y `blends` deja de contener la carpeta, dejando un puntero.
@@ -76,7 +77,7 @@ VCX-D032, ratificada como decisión documental el 2026-11-01; fuente en el [dise
 5. Cada extracción deja `blends` verde: los checks obligatorios de `main` se ajustan en la misma entrega que retira el código que verifican. El check `teyst` es el primer caso.
 6. Los despliegues no cambian de repositorio hasta que el repositorio nuevo tenga CI con la biblioteca fijada, credenciales del builder y una corrida verde; hasta entonces el workflow sigue en `blends`.
 7. El cupo de Actions sigue siendo uno por cuenta: más repositorios no amplían el cupo, y la política de escasez se aplica al conjunto.
-8. `syrah` sigue recibiendo su baseline automático; es un escritor conocido fuera de `blends` y no se detiene por esta migración.
+8. `syrah` sigue recibiendo su baseline automático; es un escritor conocido fuera de `blends` y no se detiene por esta migración. Superado el 2026-12-01: VCX-D082 archivó `syrah` y su baseline quedó detenido.
 
 ## Riesgos observados
 
