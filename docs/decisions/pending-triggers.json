@@ -121,13 +121,6 @@
       "title": "Resolver los avisos altos de grpc-js y decode-uri-component en Teyst (solera-teyst#366)",
       "paths": [],
       "reviewAt": "2026-12-10"
-    },
-    {
-      "id": "merlot-gcp-check",
-      "decision": "VCX-D082",
-      "title": "Revisar si quedan recursos de merlot en GCP y, según eso, archivar el repositorio",
-      "paths": [],
-      "reviewAt": "2026-12-15"
     }
   ]
 }
