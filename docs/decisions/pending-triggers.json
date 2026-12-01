@@ -74,13 +74,6 @@
       "reviewAt": "2026-12-11"
     },
     {
-      "id": "pinot-teyst-revendor",
-      "decision": "solera-pinot-index · docs/decisions/0001-graduation.md (re-vendorizado diferido)",
-      "title": "Re-vendorizar Pinot Index en Teyst o registrar el descarte",
-      "paths": [],
-      "reviewAt": "2026-11-29"
-    },
-    {
       "id": "resume-brix-extraction",
       "decision": "VCX-D077",
       "title": "Evaluar la extracción a Brix de la lógica de resume.mjs cuando una instancia distinta de Solera necesite reutilizarla",
