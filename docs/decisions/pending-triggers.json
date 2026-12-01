@@ -121,6 +121,15 @@
       "title": "Resolver los avisos altos de grpc-js y decode-uri-component en Teyst (solera-teyst#366)",
       "paths": [],
       "reviewAt": "2026-12-10"
+    },
+    {
+      "id": "infisical-secrets-manager",
+      "decision": "VCX-D083",
+      "title": "Retomar o descartar Infisical como gestor de secretos",
+      "paths": [
+        "docs/architecture/security-controls-inventory.md"
+      ],
+      "reviewAt": "2027-03-01"
     }
   ]
 }
