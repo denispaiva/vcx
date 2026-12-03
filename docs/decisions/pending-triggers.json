@@ -116,6 +116,13 @@
         "docs/architecture/security-controls-inventory.md"
       ],
       "reviewAt": "2027-03-01"
+    },
+    {
+      "id": "teyst-label-web-search-validation",
+      "decision": "VCX-D084",
+      "title": "Validar con el PO la búsqueda web de etiquetas de Teyst en un entorno real, con tope de US$1, o descartarla",
+      "paths": [],
+      "reviewAt": "2026-12-16"
     }
   ]
 }
