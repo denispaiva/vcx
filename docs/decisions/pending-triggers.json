@@ -123,6 +123,13 @@
       "title": "Validar con el PO la búsqueda web de etiquetas de Teyst en un entorno real, con tope de US$1, o descartarla",
       "paths": [],
       "reviewAt": "2026-12-16"
+    },
+    {
+      "id": "pqc-provider-algorithms",
+      "decision": "VCX-D085",
+      "title": "Revisar la criptografía poscuántica de Solera: algoritmos de los proveedores e inventario anual",
+      "paths": [],
+      "reviewAt": "2027-12-04"
     }
   ]
 }
