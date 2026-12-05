@@ -130,6 +130,20 @@
       "title": "Revisar la criptografía poscuántica de Solera: algoritmos de los proveedores e inventario anual",
       "paths": [],
       "reviewAt": "2027-12-04"
+    },
+    {
+      "id": "teyst-train-approval-delay",
+      "decision": "VCX-D058",
+      "title": "Evaluar si la espera de aprobación de trenes de Teyst justifica un piloto de revisión de pago",
+      "paths": [],
+      "reviewAt": "2026-12-31"
+    },
+    {
+      "id": "teyst-train-rule-review",
+      "decision": "VCX-D058",
+      "title": "Medir las dos primeras semanas de trenes de Teyst y reconsiderar la regla si el promedio alcanza o supera 10,8 minutos de Cloud Build por PR mergeado",
+      "paths": [],
+      "reviewAt": "2026-12-18"
     }
   ]
 }

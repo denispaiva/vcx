@@ -172,6 +172,14 @@ Precisión de alcance de VCX-D073, 2026-11-23. En la conversación sobre el pilo
 
 Revisión de `spend-cache-subagents` (VCX-D058), 2026-11-24: el aviso se disparó por ruta, porque el PR 77 toca `finops-policy.md`. Ese cambio nombra a Poda y amplía a toda consulta el alcance de la regla de Barenboim; no plantea una pregunta de medición sobre caché por TTL ni sobre subagentes. A pedido del usuario («decidí el disparador spend-cache-subagents»), Claude decidió no retomarlo y mantenerlo pendiente con los mismos criterios y la misma revisión del 2026-12-09. Cada commit que toque `finops-policy.md` lo volverá a avisar hasta esa fecha.
 
+### Espera de aprobación de trenes de Teyst
+
+Pendiente `teyst-train-approval-delay` (VCX-D058). Registrado el 5/12/2026 a pedido de Denis en el hilo de Codex sobre trenes. Revisar al superar 30 minutos de atención activa del Owner en una semana de lunes a domingo, o al superar un tren 4 horas listo esperando exclusivamente su decisión. Cierre el 31/12/2026, hora de Córdoba. Al alcanzar cualquiera de los umbrales, presentar el piloto para decisión de presupuesto. Con mediciones completas por debajo de ambos umbrales, descartarlo para este ciclo. Sin trenes o con datos insuficientes para decidir, cerrar como inconcluso. El disparador no autoriza gasto ni activación. El [índice que lee el verificador](pending-triggers.json) registra la fecha; el [diseño de Solera](https://github.com/denispaiva/solera/blob/main/docs/migration/2026-11-18-ci-train-design.md) contiene el contexto del piloto.
+
+### Revisión de la regla de trenes de Teyst
+
+Pendiente `teyst-train-rule-review` (VCX-D058). El 18/12/2026 se evalúan las dos primeras semanas de la [regla de Teyst](https://github.com/denispaiva/solera-teyst/blob/main/AGENTS.md#trenes-de-integraci%C3%B3n). Calcular los minutos de Cloud Build por PR mergeado con el [método del piloto](https://github.com/denispaiva/solera/blob/main/docs/migration/2026-11-18-ci-train-design.md#resultado-del-piloto): los PR que representan la formación del tren suman sus minutos, pero quedan fuera del denominador. Si el promedio es mayor o igual a 10,8, corresponde reconsiderar la regla con el Owner. Si faltan datos para calcularlo, dejar constancia de qué falta y mantener la evaluación pendiente. El disparador solo recuerda: no cambia la regla ni autoriza gasto.
+
 ## Cómo mantener el registro
 
 Ratificación del 2026-11-05: en el chat con Claude, a «¿Ratificás VCX-D045 con este reparto y la revocación de vc/kernel/?» el usuario respondió «Ratificar». Ratifica el [diseño del retiro](../superpowers/specs/2026-11-05-kernel-retirement-design.md) como decisión documental. No autoriza extracciones, exports ni cambios en el precursor o su `queue`.
