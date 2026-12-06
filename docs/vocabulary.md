@@ -23,6 +23,7 @@ Cada entrada indica su estado:
 | **Cellar · producto** | Define la estructura y los mecanismos para custodiar y, desde D029, conducir | Un portfolio concreto | Vigente; conducción, D029 |
 | **Cellar · instancia** | Un portfolio concreto: conserva sus iniciativas, configuración, decisiones y memoria | El producto Cellar ni una carpeta cualquiera | Vigente ([modelo de iniciativa](https://github.com/denispaiva/cellar/blob/main/docs/initiative-model.md#qué-corresponde-a-cada-nivel)) |
 | **Portfolio** | El conjunto de iniciativas que custodia una instancia de Cellar | Todo VCX | Vigente |
+| **Assemblage** | Grupo de proyectos de vino dentro de Solera: Teyst, Pinot Index, Salmanazar y Melquisedec. Identificador técnico `assemblage`; en español, asamblaje: unir vinos distintos en un resultado común | Un producto, un repositorio ni una instancia de Cellar. Tampoco Blends: Blends es el método y Assemblage un grupo de proyectos. Las ideas de Solera fuera de ese grupo, como Terroir, no forman parte | Vigente ([VCX-D050](decisions/README.md)) |
 | **Iniciativa** | Una idea o un proyecto, con una sola identidad durante todo su ciclo | Una propuesta todavía no admitida | Vigente ([modelo de iniciativa](https://github.com/denispaiva/cellar/blob/main/docs/initiative-model.md#estados-y-relaciones)) |
 | **Propuesta** | Lo que se prepara antes del ingreso; queda fuera del portfolio activo hasta la confirmación humana | Una idea registrada | Vigente (VCX-D017, [ingreso](https://github.com/denispaiva/blends/blob/main/docs/idea-intake.md)) |
 | **Idea** | Iniciativa registrada que todavía no se graduó | Un proyecto | Vigente |
@@ -63,6 +64,16 @@ Ninguna pieza es autoridad: Blends propone y verifica, Brix calcula y asesora, C
 | **Snapshot** | Copia fechada de datos para alimentar una vista; se regenera y no se edita | `roadmap/backlog-snapshot.js`, en la misma rama |
 
 «Feature» no se usa en la documentación: es ambiguo entre una capacidad que existe y una unidad de trabajo del roadmap. Se dice **capacidad** para lo primero y **épica** o **tarea** para lo segundo.
+
+### Nombres visibles de capacidades
+
+Una capacidad puede tener un nombre visible además de su clave. El nombre no cambia su identidad: rige la ficha de la [matriz de tooling](architecture/tooling-matrix.md#dónde-vive-cada-elemento).
+
+| Término | Qué es | Qué no es | Estado y fuente |
+|---|---|---|---|
+| **Vendimia** | Nombre visible de `backlog-and-sprint-planning`, ejercida por el rol Sprint Planner: recomienda qué tarea tomar y qué comprometer en el sprint | Quien elige el modelo ni quien decide cómo validar; tampoco autoriza: decide el PO | Vigente (VCX-D071 y su ampliación) |
+| **Barenboim** | Nombre visible de `model-resolution`, ejercida por el rol AI Model Optimizer: al tomar una tarea recomienda modelo y nivel de razonamiento, y califica esa elección en la entrega | Quien elige la tarea ni quien define su validación; no es un producto ni un servicio | Vigente (VCX-D072, VCX-D073 y VCX-D076; [regla de sesión](../finops-policy.md#regla-de-sesión-de-barenboim)) |
+| **Poda** | Nombre visible del optimizador de CI: determina cómo validar una revisión concreta | Una capacidad registrada con ficha completa: hoy solo tiene nombre | Vigente como nombre (VCX-D074) |
 
 ## Trabajo y seguimiento
 

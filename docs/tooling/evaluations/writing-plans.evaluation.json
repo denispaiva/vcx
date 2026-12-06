@@ -30,8 +30,8 @@
     "status": "approved_with_exception",
     "decidedBy": "Denis Paiva",
     "decidedAt": "2026-11-02T16:19:36.406Z",
-    "rationale": "Renovación del 2026-11-02 sobre superpowers 7.0.1 (plan de renovación de tooling, triage): 74,6 con advance_with_reservations y confianza high. Reserva: la skill no tiene pruebas automáticas y 7.0.1 cambió su contenido; los planes que produce se revisan como cualquier documento. Revisión a 30 días según VCX-D035. Uso medido en VCX: 3 lecturas en sesiones de Codex.",
-    "reviewAt": "2026-12-02",
+    "rationale": "Renovación del 2026-11-02 sobre superpowers 7.0.1 (plan de renovación de tooling, triage): 74,6 con advance_with_reservations y confianza high. Reserva: la skill no tiene pruebas automáticas y 7.0.1 cambió su contenido; los planes que produce se revisan como cualquier documento. Revisión a 30 días según VCX-D035. Uso medido en VCX: 3 lecturas en sesiones de Codex. Revisión del 2026-12-01, decidida por Denis Paiva en el chat de Claude Code («Sí, registralas»): sin uso desde el 2026-11-02, 0 invocaciones en Claude Code y 0 lecturas en Codex. No se renueva: la revisión pasa al vencimiento y, si llega sin uso, la admisión caduca. Evidencia: docs/superpowers/reports/2026-12-01-tooling-30-day-review/README.md.",
+    "reviewAt": "2027-01-31",
     "acceptedRisk": true
   }
 }

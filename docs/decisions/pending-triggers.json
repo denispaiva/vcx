@@ -74,18 +74,83 @@
       "reviewAt": "2026-12-11"
     },
     {
-      "id": "pinot-teyst-revendor",
-      "decision": "solera-pinot-index · docs/decisions/0001-graduation.md (re-vendorizado diferido)",
-      "title": "Re-vendorizar Pinot Index en Teyst o registrar el descarte",
+      "id": "resume-brix-extraction",
+      "decision": "VCX-D077",
+      "title": "Evaluar la extracción a Brix de la lógica de resume.mjs cuando una instancia distinta de Solera necesite reutilizarla",
       "paths": [],
-      "reviewAt": "2026-11-29"
+      "reviewAt": "2027-02-15"
     },
     {
-      "id": "private-secrets-ci",
-      "decision": "VCX-D069",
-      "title": "Escaneo de secretos en CI de solera, solera-melquisedec, solera-pinot-index y solera-salmanazar al reiniciar el cupo de Actions",
+      "id": "codex-model-list",
+      "decision": "VCX-D078",
+      "title": "Listar desde Codex sus modelos y niveles de razonamiento, verificar los dos observados y proponer el modelo balanced",
       "paths": [],
-      "reviewAt": "2026-12-01"
+      "reviewAt": "2026-12-09"
+    },
+    {
+      "id": "label-photos-central-labels",
+      "decision": "VCX-D079",
+      "title": "Cargar las fotos de etiquetas sin curar por Salmanazar (central_labels) o descartar la carga",
+      "paths": [],
+      "reviewAt": "2027-01-24"
+    },
+    {
+      "id": "independent-review-pilot",
+      "decision": "VCX-D080",
+      "title": "Cerrar el piloto de revisión independiente de Teyst: adoptar, extender o retirar",
+      "paths": [],
+      "reviewAt": "2026-12-08"
+    },
+    {
+      "id": "teyst-root-advisories",
+      "decision": "VCX-D081",
+      "title": "Resolver los avisos altos de grpc-js y decode-uri-component en Teyst (solera-teyst#366)",
+      "paths": [],
+      "reviewAt": "2026-12-10"
+    },
+    {
+      "id": "infisical-secrets-manager",
+      "decision": "VCX-D083",
+      "title": "Retomar o descartar Infisical como gestor de secretos",
+      "paths": [
+        "docs/architecture/security-controls-inventory.md"
+      ],
+      "reviewAt": "2027-03-01"
+    },
+    {
+      "id": "teyst-label-web-search-validation",
+      "decision": "VCX-D084",
+      "title": "Validar con el PO la búsqueda web de etiquetas de Teyst en un entorno real, con tope de US$1, o descartarla",
+      "paths": [],
+      "reviewAt": "2026-12-16"
+    },
+    {
+      "id": "pqc-provider-algorithms",
+      "decision": "VCX-D085",
+      "title": "Revisar la criptografía poscuántica de Solera: algoritmos de los proveedores e inventario anual",
+      "paths": [],
+      "reviewAt": "2027-12-04"
+    },
+    {
+      "id": "teyst-train-approval-delay",
+      "decision": "VCX-D058",
+      "title": "Evaluar si la espera de aprobación de trenes de Teyst justifica un piloto de revisión de pago",
+      "paths": [],
+      "reviewAt": "2026-12-31"
+    },
+    {
+      "id": "teyst-train-rule-review",
+      "decision": "VCX-D058",
+      "title": "Medir las dos primeras semanas de trenes de Teyst y reconsiderar la regla si el promedio alcanza o supera 10,8 minutos de Cloud Build por PR mergeado",
+      "paths": [],
+      "reviewAt": "2026-12-18"
+    },
+    {
+      "id": "tintum-bot-token-rotation",
+      "decision": "VCX-D058",
+      "title": "Rotación del token de la cuenta de máquina tintum-bot antes de su vencimiento",
+      "paths": [],
+      "reviewAt": "2027-02-20"
     }
   ]
 }

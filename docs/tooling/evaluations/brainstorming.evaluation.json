@@ -30,8 +30,8 @@
     "status": "approved_with_exception",
     "decidedBy": "Denis Paiva",
     "decidedAt": "2026-11-02T16:19:26.689Z",
-    "rationale": "Renovación del 2026-11-02 sobre superpowers 7.0.1 (plan de renovación de tooling, triage): 76,4 con advance y confianza high; riesgo high por networkAccess. Reserva: el companion visual carga por defecto un logo de primeradiant.com con la versión en la URL; usarlo con SUPERPOWERS_DISABLE_TELEMETRY=1. Uso medido en VCX: 8 lecturas en sesiones de Codex.",
-    "reviewAt": "2026-12-02",
+    "rationale": "Renovación del 2026-11-02 sobre superpowers 7.0.1 (plan de renovación de tooling, triage): 76,4 con advance y confianza high; riesgo high por networkAccess. Reserva: el companion visual carga por defecto un logo de primeradiant.com con la versión en la URL; usarlo con SUPERPOWERS_DISABLE_TELEMETRY=1. Uso medido en VCX: 8 lecturas en sesiones de Codex. Revisión del 2026-12-01, decidida por Denis Paiva en el chat de Claude Code («Sí, registralas»): uso real desde el 2026-11-02, 1 lectura de SKILL.md en Codex y 0 invocaciones en Claude Code. La reserva de telemetría no se aplicaba: SUPERPOWERS_DISABLE_TELEMETRY no estaba definida en ningún perfil ni configuración; ajustarla es un ajuste del Owner en su máquina. La copia de Codex declara la versión 6.3.0, distinta de la 7.0.1 evaluada; falta confirmar cuál carga. Se conserva la excepción y la revisión pasa al vencimiento. Evidencia: docs/superpowers/reports/2026-12-01-tooling-30-day-review/README.md.",
+    "reviewAt": "2027-01-31",
     "acceptedRisk": true
   }
 }
