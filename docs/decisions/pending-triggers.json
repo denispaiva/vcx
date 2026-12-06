@@ -144,6 +144,13 @@
       "title": "Medir las dos primeras semanas de trenes de Teyst y reconsiderar la regla si el promedio alcanza o supera 10,8 minutos de Cloud Build por PR mergeado",
       "paths": [],
       "reviewAt": "2026-12-18"
+    },
+    {
+      "id": "tintum-bot-token-rotation",
+      "decision": "VCX-D058",
+      "title": "Rotación del token de la cuenta de máquina tintum-bot antes de su vencimiento",
+      "paths": [],
+      "reviewAt": "2027-02-20"
     }
   ]
 }
