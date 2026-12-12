@@ -29,7 +29,7 @@ Cada hallazgo vive como un ítem de [`pending-triggers.json`](../decisions/pendi
 | `fingerprint`, `evidenceRevision` | El evento que lo detectó: el mismo evento no genera otro hallazgo; uno cerrado se reabre solo con evidencia distinta |
 | `owner`, `responsible`, `origin` | Componente dueño, quien responde y de dónde vino |
 | `severity`, `authority` | `alta`, `media` o `baja`; `A0`, `A1` o `A2` |
-| `detectedAt`, `dueAt`, `reviewAt` | Detección, vencimiento original y próximo recordatorio. `dueAt` no se mueve sin una prórroga en `extensions` que cite la decisión del Owner, y la CI lo controla |
+| `detectedAt`, `dueAt`, `reviewAt` | Detección, vencimiento original y próximo recordatorio. `dueAt` no se mueve sin una prórroga en `extensions` (`from`, `to`, `decision`, `authority: A2`). La CI controla en `--range` que la primera prórroga nueva parta del vencimiento efectivo anterior, que las anteriores no se editen, que un pendiente nuevo no traiga prórrogas y que ningún pendiente desaparezca: se cierra, no se borra. `decision` tiene que ser un ID que exista en el registro: eso prueba que la referencia apunta a una decisión registrada, no que el Owner la haya tomado; eso lo acredita la fila |
 | `status`, `blockedBy` | `open`, `blocked` (con qué lo bloquea), `resolved` (resuelto pendiente de verificación) o `closed` |
 | `action`, `closure`, `verification`, `history` | Recomendación, criterio de cierre, evidencia de verificación (obligatoria para cerrar) y eventos |
 
@@ -47,7 +47,7 @@ Ninguna extensión de vencimiento es automática.
 
 ## Presentación al Owner
 
-`python3 -I scripts/pending_triggers.py --digest` ordena lo que necesita al Owner: decisiones, riesgos importantes, bloqueos, resueltos pendientes de verificación y acciones registradas desde la última revisión. Con `--state <archivo local> --mark-seen` muestra solo lo nuevo; sin novedades, una línea. En Solera, `resume.mjs --vcx <checkout>` agrega esa sección al retomar un proyecto. Es opcional y sin `--vcx` no ejecuta nada de otro checkout. No se crean issues públicos con información privada.
+`python3 -I scripts/pending_triggers.py --digest` ordena lo que necesita al Owner: decisiones, riesgos importantes, bloqueos, resueltos pendientes de verificación y acciones registradas desde la última revisión. Con `--state <archivo local> --mark-seen` muestra solo lo nuevo; sin novedades, una línea. «Nuevo» incluye lo que cambia con el día sin tocar el archivo (próximo, vence hoy, vencido, en la fecha de Córdoba) y los cambios de severidad, autoridad, recomendación, bloqueo, evidencia, resolución o cierre; un estado que se mantiene no se repite. En Solera, `resume.mjs --vcx <checkout>` agrega esa sección al retomar un proyecto. Es opcional y sin `--vcx` no ejecuta nada de otro checkout. No se crean issues públicos con información privada.
 
 ## Estado de la implementación (2026-12-11)
 

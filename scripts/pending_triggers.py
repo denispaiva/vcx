@@ -40,6 +40,8 @@ import tempfile
 from pathlib import Path
 
 TRIGGERS = Path("docs/decisions/pending-triggers.json")
+DECISIONS = Path("docs/decisions/README.md")
+DECISION_ID = re.compile(r"VCX-D\d{3}\Z")
 EVALUATIONS = Path("docs/tooling/evaluations")
 CORDOBA = dt.timezone(dt.timedelta(hours=-3), "America/Argentina/Cordoba")
 STATUSES = ("open", "blocked", "resolved", "closed")
@@ -90,8 +92,20 @@ def read_index(path):
     return data
 
 
-def validate_item(it, where):
-    """Valida un ítem y devuelve su forma evaluable. Los campos de cierre son opcionales."""
+def registered_decisions(root):
+    """IDs de la tabla del registro de decisiones. Que una prórroga nombre una fila
+    existente se comprueba; que el Owner la haya decidido lo acredita esa fila, no
+    este script."""
+    path = root / DECISIONS
+    if not path.exists():
+        return None
+    return set(re.findall(r"^\| *\[?(VCX-D\d{3})\b", path.read_text(encoding="utf-8"), re.M))
+
+
+def validate_item(it, where, decisions=None):
+    """Valida un ítem y devuelve su forma evaluable. Los campos de cierre son opcionales.
+    `decisions`: IDs registrados; None si el registro no está disponible (pruebas
+    sin repositorio), y entonces la referencia de una prórroga no se verifica."""
     for key in ("id", "decision", "title", "reviewAt"):
         if not isinstance(it.get(key), str) or not it[key].strip():
             raise DataError(f"{where}: falta {key}")
@@ -117,7 +131,14 @@ def validate_item(it, where):
     for n, e in enumerate(exts):
         if not isinstance(e, dict) or not all(str(e.get(k, "")).strip() for k in ("from", "to", "decision")):
             raise DataError(f"{where}: extensions[{n}] necesita from, to y decision (prórroga del Owner)")
-        parse_date(e["from"], where), parse_date(e["to"], where)
+        if parse_date(e["to"], where) <= parse_date(e["from"], where):
+            raise DataError(f"{where}: extensions[{n}] no extiende: `to` tiene que ser posterior a `from`")
+        if e.get("authority") != "A2":
+            raise DataError(f"{where}: extensions[{n}] tiene que declarar authority A2: solo el Owner prorroga")
+        if not DECISION_ID.match(e["decision"]):
+            raise DataError(f"{where}: extensions[{n}].decision tiene que ser un ID del registro (VCX-Dnnn), no texto libre: {e['decision']!r}")
+        if decisions is not None and e["decision"] not in decisions:
+            raise DataError(f"{where}: extensions[{n}] cita {e['decision']}, que no está en {DECISIONS}")
     if exts and (due is None or str(due) != exts[-1]["to"][:10]):
         raise DataError(f"{where}: dueAt tiene que ser el `to` de la última prórroga")
     for n in range(1, len(exts)):
@@ -137,6 +158,7 @@ def validate_item(it, where):
 def load_items(root):
     items = []
     path = root / TRIGGERS
+    decisions = registered_decisions(root)
     if path.exists():
         data = read_index(path)
         seen, prints = set(), {}
@@ -144,7 +166,7 @@ def load_items(root):
             where = f"{TRIGGERS} items[{n}]"
             if not isinstance(it, dict):
                 raise DataError(f"{where}: se espera un objeto")
-            item = validate_item(it, where)
+            item = validate_item(it, where, decisions)
             if it["id"] in seen:
                 raise DataError(f"{where}: id repetido {it['id']}")
             seen.add(it["id"])
@@ -184,25 +206,56 @@ def changed_paths(root, staged, rng):
     return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
-def silent_extensions(root, rng, items):
-    """Prórrogas sin decisión: un `dueAt` que cambió respecto de la base sin una
-    entrada nueva en `extensions`. Ninguna extensión de vencimiento es automática."""
+def history_problems(root, rng, items):
+    """Integridad del índice respecto de la base del rango (VCX-D058, VCX-D087).
+
+    - Un pendiente no desaparece: se cierra (status closed con verification).
+    - Un cierre no se revierte sin un evento nuevo en history (reapertura).
+    - `dueAt` no cambia sin una prórroga nueva; la primera prórroga nueva parte del
+      vencimiento efectivo anterior (`from` = dueAt de la base) y las anteriores no
+      se editan. Un pendiente nuevo no trae prórrogas.
+    - Migración desde el esquema 1: sin dueAt en la base, el vencimiento original es
+      su reviewAt.
+    Ninguna extensión de vencimiento es automática."""
     base = rng.split("...")[0].split("..")[0]
+    if "..." in rng:
+        try:
+            base = git(root, "merge-base", base, rng.split("...")[1] or "HEAD").decode().strip()
+        except subprocess.CalledProcessError:
+            pass
     try:
         old = json.loads(git(root, "show", f"{base}:{TRIGGERS.as_posix()}").decode("utf-8"))
-    except (subprocess.CalledProcessError, json.JSONDecodeError):
-        return []
+    except subprocess.CalledProcessError:
+        return []  # la base no tiene índice: nada que preservar
+    except json.JSONDecodeError:
+        return [f"el índice de la base ({base}) no es JSON válido: no se puede comprobar la historia"]
     before = {it.get("id"): it for it in old.get("items", []) if isinstance(it, dict)}
+    now = {item["id"]: item["raw"] for item in items if not item["id"].startswith("tooling:")}
     problems = []
-    for item in items:
-        prev = before.get(item["id"])
-        raw = item["raw"]
-        if not prev or not prev.get("dueAt"):
+    for pid, prev in before.items():
+        if pid not in now:
+            problems.append(f"{pid}: desapareció del índice; un pendiente se cierra (status closed y verification), no se borra")
+    for pid, raw in now.items():
+        prev = before.get(pid)
+        exts = raw.get("extensions", [])
+        if not prev:
+            if exts:
+                problems.append(f"{pid}: un pendiente nuevo no trae prórrogas; su vencimiento original es su dueAt")
             continue
-        if raw.get("dueAt") != prev["dueAt"] and len(raw.get("extensions", [])) <= len(prev.get("extensions", [])):
-            problems.append(f"{item['id']}: dueAt pasó de {prev['dueAt']} a {raw.get('dueAt')} sin una prórroga registrada (extensions con decision del Owner)")
-        if raw.get("extensions", [])[: len(prev.get("extensions", []))] != prev.get("extensions", []):
-            problems.append(f"{item['id']}: se reescribió una prórroga anterior; las prórrogas se agregan, no se editan")
+        prev_exts = prev.get("extensions", [])
+        if prev.get("status") == "closed" and raw.get("status", "open") != "closed" and len(raw.get("history", [])) <= len(prev.get("history", [])):
+            problems.append(f"{pid}: estaba cerrado y se reabrió sin un evento en history")
+        if exts[: len(prev_exts)] != prev_exts:
+            problems.append(f"{pid}: se reescribió una prórroga anterior; las prórrogas se agregan, no se editan")
+            continue
+        prev_due = prev.get("dueAt") or prev.get("reviewAt")
+        added = exts[len(prev_exts):]
+        if not added:
+            if raw.get("dueAt") and prev_due and raw["dueAt"] != prev_due:
+                problems.append(f"{pid}: dueAt pasó de {prev_due} a {raw['dueAt']} sin una prórroga registrada (extensions con decision del Owner)")
+            continue
+        if added[0]["from"][:10] != str(prev_due)[:10]:
+            problems.append(f"{pid}: la prórroga nueva parte de {added[0]['from']}, pero el vencimiento efectivo anterior era {prev_due}")
     return problems
 
 
@@ -243,23 +296,41 @@ def evaluate(items, paths, today, window):
 
 # --- Resumen para el Owner (VCX-D087, presentación) ---------------------------------
 
+def worst_state(it, today, window):
+    states = [date_state(d, today, window)[0] for _, d in it["dates"]]
+    for s in ("vencido", "vence hoy", "próximo"):
+        if s in states:
+            return s
+    return None
+
+
+def snapshot(items, today, window):
+    """Lo que, si cambia, el Owner tiene que volver a ver. Incluye el estado temporal
+    derivado del día (próximo, vence hoy, vencido): un vencimiento ocurre sin que el
+    archivo cambie (revisión de Codex del 2026-12-11)."""
+    keys = ("severity", "authority", "action", "blockedBy", "evidenceRevision", "closure", "verification", "owner")
+    return {it["id"]: {"status": it["status"], "when": worst_state(it, today, window),
+                       "dates": [str(d) for _, d in it["dates"]],
+                       "history": len(it["raw"].get("history", [])),
+                       **{k: it["raw"].get(k) for k in keys if it["raw"].get(k) is not None}}
+            for it in items}
+
+
 def digest(items, today, window, seen=None):
     """Lo que el Owner necesita ver primero. Con `seen` (la marca anterior), solo lo
-    nuevo o cambiado; sin novedades devuelve una línea, no el reporte completo."""
+    nuevo o cambiado, incluidos los cambios de día; sin novedades devuelve una línea,
+    no el reporte completo."""
     live = [it for it in items if it["status"] != "closed"]
-    snap = {it["id"]: {"status": it["status"], "dates": [str(d) for _, d in it["dates"]],
-                       "history": len(it["raw"].get("history", []))} for it in items}
-    if seen is not None and seen.get("snapshot") == snap and seen.get("today") == str(today):
-        return [f"Crianza: sin novedades desde {seen.get('markedAt', 'la última revisión')}."], snap
+    snap = snapshot(items, today, window)
+    before = (seen or {}).get("snapshot", {})
+    changed = set(snap) if seen is None else {k for k, v in snap.items() if before.get(k) != v}
+    since = (seen or {}).get("markedAt", "la última revisión")
+    if seen is not None and not changed:
+        return [f"Crianza: sin novedades desde {since}."], snap
 
     def worst(it):
-        states = [date_state(d, today, window)[0] for _, d in it["dates"]]
-        for s in ("vencido", "vence hoy", "próximo"):
-            if s in states:
-                return s
-        return None
+        return worst_state(it, today, window)
 
-    changed = set(snap) if seen is None else {k for k, v in snap.items() if seen.get("snapshot", {}).get(k) != v}
     sections = [
         ("Decisiones del Owner", [it for it in live if it["raw"].get("authority") == "A2" and it["status"] in ("open", "resolved") and worst(it) in ("vencido", "vence hoy")]),
         ("Riesgos importantes", [it for it in live if it["raw"].get("severity") == "alta" and it["status"] != "resolved"]),
@@ -269,7 +340,7 @@ def digest(items, today, window, seen=None):
     ]
     lines, shown = [], set()
     for title, group in sections:
-        group = [it for it in group if it["id"] not in shown and (seen is None or it["id"] in changed)]
+        group = [it for it in group if it["id"] not in shown and it["id"] in changed]
         if not group:
             continue
         lines.append(f"{title}:")
@@ -279,14 +350,15 @@ def digest(items, today, window, seen=None):
             state = " · ".join(filter(None, [STATUS_TEXT[it["status"]], worst(it)]))
             action = f" Recomendación: {raw['action']}" if raw.get("action") else ""
             lines.append(f"  - {it['id']} ({state}; {it['ref']}): {it['title']}.{action}")
-    last = (seen or {}).get("markedAt")
-    acted = [(it, h) for it in items for h in it["raw"].get("history", []) if not last or str(h.get("at", "")) > last]
+    # Acciones nuevas: entradas de history más allá de las ya vistas, no por fecha
+    # (dos eventos del mismo día que la marca no se pierden).
+    acted = [(it, h) for it in items for h in it["raw"].get("history", [])[before.get(it["id"], {}).get("history", 0):]]
     if acted:
         lines.append("Acciones registradas desde la última revisión:")
         for it, h in acted:
             lines.append(f"  - {it['id']}: {h.get('event')} el {h.get('at')}" + (f" ({h['evidence']})" if h.get("evidence") else ""))
     if not lines:
-        lines = ["Crianza: sin novedades que requieran al Owner."]
+        lines = [f"Crianza: sin novedades que requieran al Owner desde {since}." if seen is not None else "Crianza: nada que requiera al Owner."]
     return lines, snap
 
 
@@ -324,7 +396,7 @@ def record(root, finding, today):
             match["status"] = "open"
             match["evidenceRevision"] = finding["evidenceRevision"]
             match.setdefault("history", []).append({"at": str(today), "event": "reabierto", "evidence": finding.get("evidence", finding["evidenceRevision"])})
-            validate_item(match, f"{TRIGGERS} {match['id']}")
+            validate_item(match, f"{TRIGGERS} {match['id']}", registered_decisions(root))
             data["schemaVersion"] = 2
             write_atomic(path, data)
             return "reabierto", match["id"]
@@ -333,7 +405,7 @@ def record(root, finding, today):
         raise DataError(f"id repetido {finding.get('id')} con otra huella: elegir otro id")
     item = {"status": "open", "detectedAt": str(today), **finding}
     item.setdefault("reviewAt", item.get("dueAt", str(today)))
-    validate_item(item, f"hallazgo {item.get('id')}")
+    validate_item(item, f"hallazgo {item.get('id')}", registered_decisions(root))
     data["items"].append(item)
     data["schemaVersion"] = 2
     write_atomic(path, data)
@@ -366,7 +438,7 @@ def main(argv=None):
             print(f"{action}: {fid}")
             return 0
         items = load_items(root)
-        problems = silent_extensions(root, a.range, items) if a.range else []
+        problems = history_problems(root, a.range, items) if a.range else []
         if problems:
             raise DataError("; ".join(problems))
     except (DataError, json.JSONDecodeError, OSError) as e:

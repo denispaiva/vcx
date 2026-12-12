@@ -46,6 +46,11 @@ class Repo:
     def index(self):
         return self.root / pt.TRIGGERS
 
+    def decisions(self, *ids):
+        """Registro de decisiones mínimo, con las filas dadas."""
+        rows = "".join(f"| {i} | t | e | f |\n" for i in ids)
+        (self.root / pt.DECISIONS).write_text("| ID | Decisión | Estado | Fuente |\n|---|---|---|---|\n" + rows, encoding="utf-8")
+
     def write(self, items, schema=2):
         self.index.write_text(json.dumps({"schemaVersion": schema, "items": items}), encoding="utf-8")
 
@@ -153,16 +158,146 @@ class Lifecycle(unittest.TestCase):
         r.commit("recordatorio")
         self.assertEqual(r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")[0], 0)
         # Con la prórroga decidida y registrada, pasa.
-        r.write([item(dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[{"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D999"}])])
+        r.write([item(dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[{"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D999", "authority": "A2"}])])
         r.commit("prórroga del Owner")
         self.assertEqual(r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")[0], 0)
         # Reescribir una prórroga anterior no.
-        r.write([item(dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[{"from": "2026-12-10", "to": "2026-12-24", "decision": "otra"}])])
+        r.write([item(dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[{"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D998", "authority": "A2"}])])
         r.commit("reescritura")
         code, out = r.run("--range", "HEAD~1...HEAD")
         self.assertEqual(code, 2)
         self.assertIn("se reescribió una prórroga", out)
         r.close()
+
+
+class History(unittest.TestCase):
+    """H5, revisión de Codex del 2026-12-11: integridad histórica en --range."""
+
+    def setUp(self):
+        self.r = Repo([item(id="a", dueAt="2026-12-10", reviewAt="2026-12-10"), item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")])
+        self.r.decisions("VCX-D058", "VCX-D099")
+        self.r.commit("base")
+
+    def tearDown(self):
+        self.r.close()
+
+    def ext(self, frm, to, decision="VCX-D099", **kw):
+        return {"from": frm, "to": to, "decision": decision, "authority": "A2", **kw}
+
+    def check(self, items, expect=None):
+        self.r.write(items)
+        self.r.commit("cambio")
+        code, out = self.r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")
+        subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=self.r.root, check=True)
+        if expect is None:
+            self.assertEqual(code, 0, out)
+        else:
+            self.assertEqual(code, 2, out)
+            self.assertIn(expect, out)
+
+    def test_codex_counterexample(self):
+        # El contraejemplo reproducido: se borra b y la primera prórroga de a no parte de su vencimiento.
+        self.check([item(id="a", dueAt="2027-01-30", reviewAt="2027-01-30", extensions=[self.ext("2027-01-01", "2027-01-30")])], "b: desapareció")
+        self.check([item(id="a", dueAt="2027-01-30", reviewAt="2027-01-30", extensions=[self.ext("2027-01-01", "2027-01-30")]), item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")],
+                   "parte de 2027-01-01, pero el vencimiento efectivo anterior era 2026-12-10")
+
+    def test_valid_extension_and_closure(self):
+        b = item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")
+        self.check([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[self.ext("2026-12-10", "2026-12-24")]), b])
+        # Cerrar en vez de borrar sí.
+        self.check([item(id="a", dueAt="2026-12-10", reviewAt="2026-12-10", status="closed", verification="v"), b])
+
+    def test_decision_reference_and_authority(self):
+        b = item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")
+        mk = lambda e: [item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e]), b]
+        self.check(mk({"from": "2026-12-10", "to": "2026-12-24", "decision": "el Owner dijo que sí", "authority": "A2"}), "no texto libre")
+        self.check(mk(self.ext("2026-12-10", "2026-12-24", decision="VCX-D777")), "cita VCX-D777, que no está en")
+        self.check(mk({"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D099", "authority": "A1"}), "authority A2")
+        self.check(mk(self.ext("2026-12-10", "2026-12-10")), "`to` tiene que ser posterior")
+
+    def test_chain_and_closed_entries(self):
+        b = item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")
+        e1 = self.ext("2026-12-10", "2026-12-24")
+        self.r.write([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e1]), b])
+        self.r.commit("primera prórroga")
+        # Segunda prórroga que no continúa la primera: rechazada por el índice mismo.
+        self.check([item(id="a", dueAt="2027-01-15", reviewAt="2027-01-15", extensions=[e1, self.ext("2026-12-30", "2027-01-15")]), b], "no continúa la prórroga anterior")
+        # Un pendiente nuevo no trae prórrogas.
+        self.check([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e1]), b, item(id="c", dueAt="2027-01-15", reviewAt="2027-01-15", extensions=[self.ext("2026-12-30", "2027-01-15")])], "un pendiente nuevo no trae prórrogas")
+        # Un cerrado no se reabre sin evento.
+        self.r.write([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e1]), item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10", status="closed", verification="v")])
+        self.r.commit("cierre")
+        self.check([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e1]), b], "se reabrió sin un evento")
+        self.check([item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[e1])], "b: desapareció")
+
+    def test_schema_v1_migration(self):
+        r = Repo([item(id="a", reviewAt="2026-12-10")], schema=1)
+        r.commit("v1")
+        r.write([item(id="a", reviewAt="2026-12-10", dueAt="2026-12-10")])
+        r.commit("migración")
+        self.assertEqual(r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")[0], 0)
+        r.write([item(id="a", reviewAt="2026-12-30", dueAt="2026-12-30")])
+        r.commit("migración que corre la fecha")
+        code, out = r.run("--range", "HEAD~1...HEAD")
+        self.assertEqual(code, 2)
+        self.assertIn("sin una prórroga registrada", out)
+        r.close()
+
+
+class DigestOverTime(unittest.TestCase):
+    """H6, revisión de Codex del 2026-12-11: el tiempo cambia el estado sin tocar el archivo."""
+
+    def setUp(self):
+        self.base = item(id="d", reviewAt="2026-12-12", dueAt="2026-12-12", authority="A2", severity="media")
+
+    def run_digest(self, items, today, seen):
+        loaded = [pt.validate_item(i, i["id"]) for i in items]
+        return pt.digest(loaded, D(today), 14, seen)
+
+    def mark(self, items, today):
+        lines, snap = self.run_digest(items, today, None)
+        return {"today": today, "markedAt": today, "snapshot": snap}
+
+    def test_due_today_then_overdue(self):
+        seen = self.mark([self.base], "2026-12-11")  # próximo
+        lines, snap = self.run_digest([self.base], "2026-12-12", seen)
+        self.assertIn("Decisiones del Owner:", lines)
+        self.assertTrue(any("vence hoy" in l for l in lines), lines)
+        seen = {"markedAt": "2026-12-12", "snapshot": snap}
+        lines, snap = self.run_digest([self.base], "2026-12-12", seen)
+        self.assertEqual(lines, ["Crianza: sin novedades desde 2026-12-12."])  # consulta repetida
+        lines, snap = self.run_digest([self.base], "2026-12-13", seen)
+        self.assertTrue(any("vencido" in l for l in lines), lines)  # vence hoy -> vencido
+        seen = {"markedAt": "2026-12-13", "snapshot": snap}
+        self.assertEqual(self.run_digest([self.base], "2026-12-14", seen)[0], ["Crianza: sin novedades desde 2026-12-13."])  # sigue vencido: no se repite
+
+    def test_field_changes_are_news(self):
+        overdue = dict(self.base, reviewAt="2026-12-01", dueAt="2026-12-01")
+        seen = self.mark([overdue], "2026-12-11")
+        cases = {
+            "severidad": dict(overdue, severity="alta"),
+            "autoridad": dict(overdue, authority="A1"),
+            "recomendación": dict(overdue, action="hacer otra cosa"),
+            "bloqueo": dict(overdue, status="blocked", blockedBy="otro"),
+            "evidencia": dict(overdue, evidenceRevision="r2"),
+            "resolución": dict(overdue, status="resolved", closure="hecho"),
+        }
+        for name, changed in cases.items():
+            lines, _ = self.run_digest([changed], "2026-12-11", seen)
+            self.assertNotIn("Crianza: sin novedades desde 2026-12-11.", lines, name)
+        closed = dict(overdue, status="closed", verification="v", history=[{"at": "2026-12-11", "event": "cerrado"}])
+        lines, _ = self.run_digest([closed], "2026-12-11", seen)
+        self.assertIn("  - d: cerrado el 2026-12-11", lines)
+
+    def test_day_change_in_cordoba(self):
+        # 02:30 UTC del 12/12 es todavía 11/12 en Córdoba: el pendiente no vence hoy.
+        now = dt.datetime(2026, 12, 12, 2, 30, tzinfo=dt.timezone.utc)
+        today = pt.today_cordoba(now)
+        self.assertEqual(str(today), "2026-12-11")
+        seen = self.mark([self.base], str(today))
+        self.assertEqual(self.run_digest([self.base], str(pt.today_cordoba(now)), seen)[0], ["Crianza: sin novedades desde 2026-12-11."])
+        later = pt.today_cordoba(dt.datetime(2026, 12, 12, 3, 30, tzinfo=dt.timezone.utc))
+        self.assertTrue(any("vence hoy" in l for l in self.run_digest([self.base], str(later), seen)[0]))
 
 
 class Record(unittest.TestCase):
