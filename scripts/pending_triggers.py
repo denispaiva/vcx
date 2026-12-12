@@ -19,15 +19,19 @@ vencimiento original y no se mueve sin una prórroga decidida por el Owner
 (`extensions`); `reviewAt` es el próximo recordatorio.
 
 Modos:
-- por defecto, --staged, --range, --paths: avisos, como en VCX-D058.
+- por defecto, --staged, --paths: avisos sobre el árbol de trabajo, como en VCX-D058.
+- --range A..B o A...B: avisos y control de historia sobre los objetos de Git. Índice,
+  registro de decisiones y evaluaciones se leen de B (y de la base: A, o la base común
+  con `...`), nunca del checkout: el mismo rango da el mismo veredicto con cualquier
+  checkout (revisión de Codex del 2026-12-12, N04).
 - --digest: resumen para el Owner; con --state muestra solo las novedades desde la
   última marca, y --mark-seen guarda la marca (archivo local, fuera del repositorio).
 - --record ARCHIVO.json: registra un hallazgo (A0) con deduplicación por huella y
   reapertura ante evidencia nueva. Escritura atómica.
 
 Salida: 0 siempre que los datos sean válidos, haya o no avisos; 2 si una fuente es
-inválida, incluida una prórroga sin decisión en --range. El hook pre-commit ignora el
-código (falla abierto); la CI lo respeta.
+inválida, incluida una prórroga sin decisión en --range, o si el rango no se resuelve.
+El hook pre-commit ignora el código (falla abierto); la CI lo respeta.
 """
 import argparse
 import datetime as dt
@@ -82,30 +86,110 @@ def parse_date(value, where):
         raise DataError(f"{where}: fecha inválida {value!r}")
 
 
-def read_index(path):
+def git(root, *args):
+    # Sin objetos de reemplazo: una configuración local (refs/replace) no puede
+    # cambiar el contenido que corresponde a un SHA.
+    return subprocess.run(["git", "--no-replace-objects", *args], cwd=root, capture_output=True, check=True).stdout
+
+
+class Tree:
+    """Un extremo auditado: el árbol de trabajo (`rev` None) o un commit de Git. Todo
+    lo que el script valida se lee a través de esta clase, con la misma lógica para
+    los dos extremos de un rango; así el veredicto de `--range A...B` depende de los
+    objetos A y B y no del checkout (revisión de Codex del 2026-12-12, N04)."""
+
+    def __init__(self, root, rev=None):
+        self.root, self.rev = root, rev
+
+    def _kind(self, rel):
+        out = git(self.root, "ls-tree", "-z", self.rev, "--", rel)
+        return out.split(b" ")[1].decode() if out else None
+
+    def read(self, rel):
+        """Texto del archivo, o None si no existe en este extremo."""
+        rel = Path(rel).as_posix()
+        where = f"{rel}" + (f" en {self.rev[:12]}" if self.rev else "")
+        if self.rev is None:
+            path = self.root / rel
+            if not path.exists():
+                return None
+            data = path.read_bytes()
+        else:
+            kind = self._kind(rel)
+            if kind is None:
+                return None
+            if kind != "blob":
+                raise DataError(f"{where}: no es un archivo")
+            data = git(self.root, "cat-file", "blob", f"{self.rev}:{rel}")
+        try:
+            return data.decode("utf-8")
+        except UnicodeDecodeError:
+            raise DataError(f"{where}: no es UTF-8")
+
+    def names(self, folder):
+        """Nombres de los archivos de una carpeta, ordenados; [] si no existe."""
+        folder = Path(folder).as_posix()
+        if self.rev is None:
+            d = self.root / folder
+            return sorted(f.name for f in d.iterdir() if f.is_file()) if d.is_dir() else []
+        if self._kind(folder) != "tree":
+            return []
+        out = git(self.root, "ls-tree", "-z", f"{self.rev}:{folder}")
+        entries = (e.split(b"\t", 1) for e in out.split(b"\0") if e)
+        return sorted(name.decode("utf-8", "surrogateescape") for meta, name in entries if meta.split(b" ")[1] == b"blob")
+
+
+def parse_index(text):
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(text)
     except json.JSONDecodeError as e:
         raise DataError(f"{TRIGGERS}: JSON inválido ({e})")
-    if data.get("schemaVersion") not in (1, 2) or not isinstance(data.get("items"), list):
+    if not isinstance(data, dict) or data.get("schemaVersion") not in (1, 2) or not isinstance(data.get("items"), list):
         raise DataError(f"{TRIGGERS}: se espera schemaVersion 1 o 2 y una lista items")
     return data
 
 
-def registered_decisions(root):
-    """Filas del registro de decisiones, por ID: {"VCX-Dnnn": texto de la fila}.
-    None si el registro no está. Que una prórroga nombre una fila existente que
-    menciona el pendiente y la fecha nueva se comprueba; que el Owner la haya
-    decidido lo acredita esa fila, no este script."""
-    path = root / DECISIONS
-    if not path.exists():
+def read_index(path):
+    return parse_index(path.read_text(encoding="utf-8"))
+
+
+def registered_decisions(tree):
+    """Filas del registro de decisiones del extremo, por ID: {"VCX-Dnnn": texto de la
+    fila}. None si el registro no está: sin registro no hay autoridad verificable.
+    Que una prórroga nombre una fila existente que menciona el pendiente y la fecha
+    nueva se comprueba; que el Owner la haya decidido lo acredita esa fila."""
+    text = tree.read(DECISIONS)
+    if text is None:
         return None
     rows = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         m = re.match(r"^\| *\[?(VCX-D\d{3})\b", line)
         if m:
             rows[m.group(1)] = line
     return rows
+
+
+HISTORY_FIELDS = {"at": True, "event": True, "evidence": False}  # campo: obligatorio
+
+
+def validate_history(hist, where):
+    """Cada evento de history es un objeto con `at` (fecha) y `event`, y `evidence`
+    opcional, todos texto no vacío. `{}` o `null` no son eventos ni evidencia
+    (revisión de Codex del 2026-12-12, N05)."""
+    if not isinstance(hist, list):
+        raise DataError(f"{where}: history debe ser una lista de eventos")
+    for n, h in enumerate(hist):
+        if not isinstance(h, dict):
+            raise DataError(f"{where}: history[{n}] tiene que ser un objeto con at y event, no {json.dumps(h)}")
+        extra = sorted(set(h) - set(HISTORY_FIELDS))
+        if extra:
+            raise DataError(f"{where}: history[{n}] trae campos desconocidos: {', '.join(extra)}")
+        for key, required in HISTORY_FIELDS.items():
+            if key not in h and not required:
+                continue
+            if not isinstance(h.get(key), str) or not h[key].strip():
+                raise DataError(f"{where}: history[{n}].{key} tiene que ser texto no vacío")
+        parse_date(h["at"], f"{where} history[{n}]")
 
 
 def validate_item(it, where, decisions=None):
@@ -136,8 +220,9 @@ def validate_item(it, where, decisions=None):
     exts = it.get("extensions", [])
     if not isinstance(exts, list):
         raise DataError(f"{where}: extensions debe ser una lista")
+    validate_history(it.get("history", []), where)
     for n, e in enumerate(exts):
-        if not isinstance(e, dict) or not all(str(e.get(k, "")).strip() for k in ("from", "to", "decision")):
+        if not isinstance(e, dict) or not all(isinstance(e.get(k), str) and e[k].strip() for k in ("from", "to", "decision")):
             raise DataError(f"{where}: extensions[{n}] necesita from, to y decision (prórroga del Owner)")
         if parse_date(e["to"], where) <= parse_date(e["from"], where):
             raise DataError(f"{where}: extensions[{n}] no extiende: `to` tiene que ser posterior a `from`")
@@ -166,16 +251,18 @@ def validate_item(it, where, decisions=None):
     return {
         "id": it["id"], "ref": it["decision"], "title": it["title"],
         "paths": [(p, glob_regex(p)) for p in paths],
-        "dates": dates, "status": status, "raw": it,
+        "dates": dates, "status": status, "raw": it, "indexed": True,
     }
 
 
-def load_items(root):
+def load_items(tree):
+    """Pendientes de un extremo (árbol de trabajo o commit), validados con el registro
+    de decisiones del mismo extremo, más las fechas de las evaluaciones de tooling."""
     items = []
-    path = root / TRIGGERS
-    decisions = registered_decisions(root)
-    if path.exists():
-        data = read_index(path)
+    decisions = registered_decisions(tree)
+    text = tree.read(TRIGGERS)
+    if text is not None:
+        data = parse_index(text)
         seen, prints = set(), {}
         for n, it in enumerate(data["items"]):
             where = f"{TRIGGERS} items[{n}]"
@@ -191,14 +278,17 @@ def load_items(root):
                     raise DataError(f"{where}: huella repetida con {prints[fp]}: el mismo evento ya está registrado")
                 prints[fp] = it["id"]
             items.append(item)
-    folder = root / EVALUATIONS
-    for f in sorted(folder.glob("*.evaluation.json")) if folder.is_dir() else []:
-        rel = f.relative_to(root).as_posix()
+    for name in tree.names(EVALUATIONS):
+        if not name.endswith(".evaluation.json"):
+            continue
+        rel = (EVALUATIONS / name).as_posix()
         try:
-            d = json.loads(f.read_text(encoding="utf-8"))
+            d = json.loads(tree.read(rel))
         except json.JSONDecodeError as e:
             raise DataError(f"{rel}: JSON inválido ({e})")
-        cid = (d.get("candidate") or {}).get("id") or f.name.split(".")[0]
+        if not isinstance(d, dict):
+            raise DataError(f"{rel}: se espera un objeto")
+        cid = (d.get("candidate") or {}).get("id") or name.split(".")[0]
         status = (d.get("humanDecision") or {}).get("status") or d.get("status") or "sin decisión"
         dates = []
         review = (d.get("humanDecision") or {}).get("reviewAt")
@@ -208,46 +298,73 @@ def load_items(root):
             dates.append(("vencimiento", parse_date(d["expiresAt"], rel)))
         if dates:
             items.append({"id": f"tooling:{cid}", "ref": rel, "title": f"evaluación de {cid} ({status})",
-                          "paths": [], "dates": dates, "status": "open", "raw": {}})
+                          "paths": [], "dates": dates, "status": "open", "raw": {}, "indexed": False})
     return items
 
 
-def git(root, *args):
-    return subprocess.run(["git", *args], cwd=root, capture_output=True, check=True).stdout
+def resolve_range(root, rng):
+    """`A..B` o `A...B` → (base, B) como SHAs de commit. Con `...` la base es la base
+    común, como en `git diff A...B`. Sin base común o con una revisión que no existe
+    falla: auditar otro objeto en silencio no es una opción. Un lado vacío es HEAD,
+    como en Git; la CI pasa SHAs explícitos."""
+    sep = "..." if "..." in rng else ".." if ".." in rng else None
+    if sep is None:
+        raise DataError(f"--range espera A..B o A...B, no {rng!r}")
+    ends = []
+    for rev in rng.split(sep, 1):
+        rev = rev or "HEAD"
+        if rev.startswith("-"):
+            raise DataError(f"--range: revisión inválida {rev!r}")
+        try:
+            ends.append(git(root, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}").decode().strip())
+        except subprocess.CalledProcessError:
+            raise DataError(f"--range: {rev!r} no es un commit de este repositorio")
+    base, head = ends
+    if sep == "...":
+        try:
+            base = git(root, "merge-base", base, head).decode().strip()
+        except subprocess.CalledProcessError:
+            raise DataError(f"--range {rng}: sin base común entre los extremos (¿historial incompleto?)")
+    return base, head
 
 
-def changed_paths(root, staged, rng):
-    out = git(root, "diff", "--cached", "--name-only", "-z") if staged else git(root, "diff", "--name-only", "-z", rng)
+def changed_paths(root, staged, ends=None):
+    # --no-renames: un renombre cuenta la ruta vieja y la nueva, sin depender de diff.renames.
+    args = ["--cached"] if staged else list(ends)
+    out = git(root, "diff", "--no-renames", "--name-only", "-z", *args)
     return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
 
 
-def history_problems(root, rng, items):
-    """Integridad del índice respecto de la base del rango (VCX-D058, VCX-D087).
+def history_problems(base, items):
+    """Integridad del índice del extremo auditado respecto de la base (VCX-D058,
+    VCX-D087). `base` es un Tree; `items`, los ítems ya validados del extremo.
 
     - Un pendiente no desaparece: se cierra (status closed con verification).
-    - Un cierre no se revierte sin un evento nuevo en history (reapertura).
+    - La historia se agrega: los eventos de la base siguen, iguales y en orden.
+    - Un cierre no se revierte sin un evento nuevo con evidencia que la base no tenía,
+      y, si el ítem lleva evidenceRevision, con una revisión distinta.
     - `dueAt` no cambia sin una prórroga nueva; la primera prórroga nueva parte del
       vencimiento efectivo anterior (`from` = dueAt de la base) y las anteriores no
-      se editan. Un pendiente nuevo no trae prórrogas.
+      se editan. Un pendiente nuevo no trae prórrogas, también cuando la base no
+      tiene índice (N06): el primer índice no está exento.
     - Migración desde el esquema 1: sin dueAt en la base, el vencimiento original es
       su reviewAt.
-    Ninguna extensión de vencimiento es automática."""
-    base = rng.split("...")[0].split("..")[0]
-    if "..." in rng:
+    La base se lee sin exigirle las reglas actuales: es el estado previo, no lo que se
+    audita. Ninguna extensión de vencimiento es automática."""
+    text = base.read(TRIGGERS)
+    before = {}
+    if text is not None:
         try:
-            base = git(root, "merge-base", base, rng.split("...")[1] or "HEAD").decode().strip()
-        except subprocess.CalledProcessError:
-            pass
-    try:
-        old = json.loads(git(root, "show", f"{base}:{TRIGGERS.as_posix()}").decode("utf-8"))
-    except subprocess.CalledProcessError:
-        return []  # la base no tiene índice: nada que preservar
-    except json.JSONDecodeError:
-        return [f"el índice de la base ({base}) no es JSON válido: no se puede comprobar la historia"]
-    before = {it.get("id"): it for it in old.get("items", []) if isinstance(it, dict)}
-    now = {item["id"]: item["raw"] for item in items if not item["id"].startswith("tooling:")}
+            old = json.loads(text)
+        except json.JSONDecodeError:
+            return [f"el índice de la base ({base.rev}) no es JSON válido: no se puede comprobar la historia"]
+        if not isinstance(old, dict) or not isinstance(old.get("items"), list):
+            return [f"el índice de la base ({base.rev}) no tiene una lista items: no se puede comprobar la historia"]
+        before = {it.get("id"): it for it in old["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}
+    as_list = lambda v: v if isinstance(v, list) else []
+    now = {item["id"]: item["raw"] for item in items if item.get("indexed")}
     problems = []
-    for pid, prev in before.items():
+    for pid in before:
         if pid not in now:
             problems.append(f"{pid}: desapareció del índice; un pendiente se cierra (status closed y verification), no se borra")
     for pid, raw in now.items():
@@ -257,15 +374,23 @@ def history_problems(root, rng, items):
             if exts:
                 problems.append(f"{pid}: un pendiente nuevo no trae prórrogas; su vencimiento original es su dueAt")
             continue
-        prev_exts = prev.get("extensions", [])
-        if prev.get("status") == "closed" and raw.get("status", "open") != "closed" and len(raw.get("history", [])) <= len(prev.get("history", [])):
-            problems.append(f"{pid}: estaba cerrado y se reabrió sin un evento en history")
+        prev_exts = as_list(prev.get("extensions"))
+        prev_hist = as_list(prev.get("history"))
+        hist = raw.get("history", [])
+        if hist[: len(prev_hist)] != prev_hist:
+            problems.append(f"{pid}: se editó o se quitó un evento de history; la historia se agrega, no se reescribe")
+        elif prev.get("status") == "closed" and raw.get("status", "open") != "closed":
+            # Reapertura: evidencia materialmente nueva, no solo una entrada más (N05).
+            known = {str(prev[k]) for k in ("evidenceRevision", "verification") if prev.get(k)}
+            known |= {h.get("evidence") for h in prev_hist if isinstance(h, dict)}
+            fresh = [h for h in hist[len(prev_hist):] if h.get("evidence") and h["evidence"] not in known]
+            if not fresh:
+                problems.append(f"{pid}: estaba cerrado y se reabrió sin un evento en history con evidencia nueva")
+            elif prev.get("evidenceRevision") and raw.get("evidenceRevision") in (None, "", prev["evidenceRevision"]):
+                problems.append(f"{pid}: estaba cerrado con evidenceRevision {prev['evidenceRevision']} y se reabrió sin una revisión de evidencia nueva")
         if exts[: len(prev_exts)] != prev_exts:
             problems.append(f"{pid}: se reescribió una prórroga anterior; las prórrogas se agregan, no se editan")
             continue
-        prev_hist = prev.get("history", []) if isinstance(prev.get("history"), list) else []
-        if raw.get("history", [])[: len(prev_hist)] != prev_hist:
-            problems.append(f"{pid}: se editó o se quitó un evento de history; la historia se agrega, no se reescribe")
         # Vencimiento efectivo: dueAt, o reviewAt en un ítem del esquema 1. No se
         # mueve ni se borra sin una prórroga nueva (revisión de Codex del
         # 2026-12-11, segundo ciclo: quitar dueAt salteaba la comprobación).
@@ -278,7 +403,7 @@ def history_problems(root, rng, items):
             if prev_due and now_due != prev_due:
                 problems.append(f"{pid}: el vencimiento efectivo pasó de {prev_due} a {now_due} sin una prórroga registrada (extensions con decision del Owner)")
             continue
-        if added[0]["from"][:10] != str(prev_due)[:10]:
+        if added[0]["from"][:10] != prev_due:
             problems.append(f"{pid}: la prórroga nueva parte de {added[0]['from']}, pero el vencimiento efectivo anterior era {prev_due}")
     return problems
 
@@ -335,28 +460,74 @@ def date_states(it, today, window):
     return [[label, str(d), date_state(d, today, window)[0]] for label, d in it["dates"]]
 
 
+SNAP_KEYS = {"severity": "severidad", "authority": "autoridad", "action": "recomendación", "blockedBy": "bloqueo",
+             "evidenceRevision": "evidencia", "closure": "criterio de cierre", "verification": "verificación", "owner": "dueño"}
+LONG_KEYS = ("action", "closure", "verification")  # texto largo: se informa que cambió, no el valor
+
+
 def snapshot(items, today, window):
     """Lo que, si cambia, el Owner tiene que volver a ver. Incluye el estado temporal
     derivado del día de cada fecha (próximo, vence hoy, vencido): un vencimiento
     ocurre sin que el archivo cambie (revisión de Codex del 2026-12-11)."""
-    keys = ("severity", "authority", "action", "blockedBy", "evidenceRevision", "closure", "verification", "owner")
     return {it["id"]: {"status": it["status"], "dates": date_states(it, today, window),
                        "history": len(it["raw"].get("history", [])),
-                       **{k: it["raw"].get(k) for k in keys if it["raw"].get(k) is not None}}
+                       **{k: it["raw"].get(k) for k in SNAP_KEYS if it["raw"].get(k) is not None}}
             for it in items}
 
 
+def news(prev, cur, it):
+    """Lo que cambió para el Owner entre la marca (`prev`) y ahora (`cur`); [] si nada.
+    Estar activo y tener novedades son condiciones distintas: un cierre verificado es
+    novedad aunque el ítem ya no esté activo (revisión de Codex del 2026-12-12, N14),
+    y un ítem cerrado no reaparece porque sus fechas cambien de estado con el día."""
+    if not isinstance(prev, dict):
+        return ["nuevo"]
+    out, status, old = [], cur["status"], prev.get("status")
+    if old != status:
+        if status == "closed":
+            out.append(f"cerrado con verificación: {cur.get('verification')}")
+        elif old == "closed":
+            out.append("reabierto")
+        else:
+            out.append(f"estado: {STATUS_TEXT.get(old, old)} → {STATUS_TEXT[status]}")
+    for key, label in SNAP_KEYS.items():
+        if prev.get(key) == cur.get(key) or (key == "verification" and status == "closed" and old != "closed"):
+            continue
+        out.append(f"{label} actualizada" if key in LONG_KEYS else f"{label}: {prev.get(key) or '—'} → {cur.get(key) or '—'}")
+    old_dates = {d[0]: d[1:] for d in prev.get("dates") or [] if isinstance(d, list) and len(d) == 3}
+    exts = it["raw"].get("extensions") or []
+    for label, when, state in cur["dates"]:
+        was = old_dates.pop(label, None)
+        if was is None or was[0] != when:
+            ext = f" (prórroga {exts[-1]['decision']})" if label == "vencimiento" and exts and exts[-1]["to"][:10] == when else ""
+            out.append(f"{label}: {was[0] if was else '—'} → {when}{ext}")
+        elif status != "closed" and was[1] != state:
+            out.append(f"{label}: {was[1] or 'sin aviso'} → {state or 'sin aviso'}")
+    out += [f"{label}: {was[0]} → —" for label, was in old_dates.items()]
+    hist = it["raw"].get("history", [])
+    count = prev.get("history") if isinstance(prev.get("history"), int) else 0
+    if len(hist) < count:
+        out.append(f"historia editada: {count} → {len(hist)} eventos")
+    out += [f"evento «{h['event']}» el {h['at']}" + (f" ({h['evidence']})" if h.get("evidence") else "") for h in hist[count:]]
+    return out
+
+
 def digest(items, today, window, seen=None):
-    """Lo que el Owner necesita ver primero. Con `seen` (la marca anterior), solo lo
-    nuevo o cambiado, incluidos los cambios de día; sin novedades devuelve una línea,
-    no el reporte completo."""
-    live = [it for it in items if it["status"] != "closed"]
+    """Lo que el Owner necesita ver primero. Sin `seen`, el estado actual de lo que
+    requiere atención. Con `seen` (la marca anterior), cada ítem con novedades una sola
+    vez, en el primer grupo que le corresponde y con lo que cambió; un ítem sin
+    novedades no se repite. Sin novedades devuelve una línea."""
     snap = snapshot(items, today, window)
-    before = (seen or {}).get("snapshot", {})
-    changed = set(snap) if seen is None else {k for k, v in snap.items() if before.get(k) != v}
-    since = (seen or {}).get("markedAt", "la última revisión")
-    if seen is not None and not changed:
+    if seen is not None and not (isinstance(seen, dict) and isinstance(seen.get("snapshot"), dict)):
+        seen = None  # una marca ilegible muestra el resumen completo, no silencio
+    since = seen.get("markedAt", "la última revisión") if seen else None
+    before = seen["snapshot"] if seen else {}
+    changes = {it["id"]: news(before.get(it["id"]), snap[it["id"]], it) for it in items} if seen else {}
+    gone = sorted(set(before) - set(snap))
+    if seen and not gone and not any(changes.values()):
         return [f"Crianza: sin novedades desde {since}."], snap
+
+    live = [it for it in items if it["status"] != "closed"]
 
     def worst(it):
         return worst_state(it, today, window)
@@ -368,30 +539,27 @@ def digest(items, today, window, seen=None):
         ("Resueltos, pendientes de verificación", [it for it in live if it["status"] == "resolved"]),
         ("Vencidos o que vencen hoy, sin autoridad asignada", [it for it in live if not it["raw"].get("authority") and worst(it) in ("vencido", "vence hoy")]),
     ]
+    if seen:
+        sections += [("Cierres verificados", [it for it in items if it["status"] == "closed"]),
+                     ("Otras novedades", items)]
     lines, shown = [], set()
     for title, group in sections:
-        group = [it for it in group if it["id"] not in shown and it["id"] in changed]
-        if not group:
+        group = [it for it in group if it["id"] not in shown and (not seen or changes[it["id"]])]
+        extra = [f"  - {pid}: ya no figura en el índice." for pid in gone] if title == "Otras novedades" else []
+        if not group and not extra:
             continue
         lines.append(f"{title}:")
         for it in group:
             shown.add(it["id"])
             raw = it["raw"]
-            states = date_states(it, today, window)
+            states = date_states(it, today, window) if it["status"] != "closed" else []
             temporal = [st if len(states) == 1 else f"{label} {st}" for label, _, st in states if st]
             state = " · ".join([STATUS_TEXT[it["status"]], *temporal])
-            action = f" Recomendación: {raw['action']}" if raw.get("action") else ""
-            lines.append(f"  - {it['id']} ({state}; {it['ref']}): {it['title']}.{action}")
-    # Acciones nuevas: entradas de history más allá de las ya vistas, no por fecha
-    # (dos eventos del mismo día que la marca no se pierden).
-    acted = [(it, h) for it in items for h in it["raw"].get("history", [])[before.get(it["id"], {}).get("history", 0):]]
-    if acted:
-        lines.append("Acciones registradas desde la última revisión:")
-        for it, h in acted:
-            lines.append(f"  - {it['id']}: {h.get('event')} el {h.get('at')}" + (f" ({h['evidence']})" if h.get("evidence") else ""))
-    if not lines:
-        lines = [f"Crianza: sin novedades que requieran al Owner desde {since}." if seen is not None else "Crianza: nada que requiera al Owner."]
-    return lines, snap
+            change = f" Cambios: {'; '.join(changes[it['id']])}." if seen else ""
+            action = f" Recomendación: {raw['action']}" if raw.get("action") and it["status"] != "closed" else ""
+            lines.append(f"  - {it['id']} ({state}; {it['ref']}): {it['title']}.{change}{action}")
+        lines += extra
+    return lines or ["Crianza: nada que requiera al Owner."], snap
 
 
 # --- Registro de hallazgos (A0) ------------------------------------------------------
@@ -428,7 +596,7 @@ def record(root, finding, today):
             match["status"] = "open"
             match["evidenceRevision"] = finding["evidenceRevision"]
             match.setdefault("history", []).append({"at": str(today), "event": "reabierto", "evidence": finding.get("evidence", finding["evidenceRevision"])})
-            validate_item(match, f"{TRIGGERS} {match['id']}", registered_decisions(root))
+            validate_item(match, f"{TRIGGERS} {match['id']}", registered_decisions(Tree(root)))
             data["schemaVersion"] = 2
             write_atomic(path, data)
             return "reabierto", match["id"]
@@ -437,7 +605,7 @@ def record(root, finding, today):
         raise DataError(f"id repetido {finding.get('id')} con otra huella: elegir otro id")
     item = {"status": "open", "detectedAt": str(today), **finding}
     item.setdefault("reviewAt", item.get("dueAt", str(today)))
-    validate_item(item, f"hallazgo {item.get('id')}", registered_decisions(root))
+    validate_item(item, f"hallazgo {item.get('id')}", registered_decisions(Tree(root)))
     data["items"].append(item)
     data["schemaVersion"] = 2
     write_atomic(path, data)
@@ -469,11 +637,14 @@ def main(argv=None):
             action, fid = record(root, finding, today)
             print(f"{action}: {fid}")
             return 0
-        items = load_items(root)
-        problems = history_problems(root, a.range, items) if a.range else []
+        ends = resolve_range(root, a.range) if a.range else None
+        items = load_items(Tree(root, ends[1] if ends else None))
+        problems = history_problems(Tree(root, ends[0]), items) if ends else []
         if problems:
             raise DataError("; ".join(problems))
-    except (DataError, json.JSONDecodeError, OSError) as e:
+        if ends and a.github:
+            print(f"::notice title=Pendientes: revisión auditada::{ends[1]} contra la base {ends[0]} (objetos de Git, no el checkout)")
+    except (DataError, json.JSONDecodeError, OSError, subprocess.CalledProcessError) as e:
         print(f"✖ pendientes: {e}", file=sys.stderr)
         if a.github:
             print(f"::error title=Pendientes con disparador::{e}")
@@ -494,7 +665,7 @@ def main(argv=None):
         return 0
 
     paths = a.paths if a.paths is not None else (
-        changed_paths(root, a.staged, a.range) if (a.staged or a.range) else [])
+        changed_paths(root, a.staged, ends) if (a.staged or ends) else [])
     alerts = evaluate(items, paths, today, a.window)
 
     if not alerts:

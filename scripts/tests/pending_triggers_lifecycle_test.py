@@ -8,7 +8,9 @@ Las pruebas del recordatorio de VCX-D058 siguen en pending-triggers.fixtures.sh.
 import datetime as dt
 import importlib.util
 import io
+import itertools
 import json
+import random
 import subprocess
 import sys
 import tempfile
@@ -289,7 +291,8 @@ class DigestOverTime(unittest.TestCase):
             self.assertNotIn("Crianza: sin novedades desde 2026-12-11.", lines, name)
         closed = dict(overdue, status="closed", verification="v", history=[{"at": "2026-12-11", "event": "cerrado"}])
         lines, _ = self.run_digest([closed], "2026-12-11", seen)
-        self.assertIn("  - d: cerrado el 2026-12-11", lines)
+        self.assertIn("Cierres verificados:", lines)
+        self.assertTrue(any(l.startswith("  - d (cerrado;") and "evento «cerrado» el 2026-12-11" in l for l in lines), lines)
 
     def test_day_change_in_cordoba(self):
         # 02:30 UTC del 12/12 es todavía 11/12 en Córdoba: el pendiente no vence hoy.
@@ -382,7 +385,8 @@ class Digest(unittest.TestCase):
         code, out = r.run("--digest", "--today", "2026-12-11", "--state", str(state))
         self.assertIn("dec (resuelto, pendiente de verificación · vencido", out)
         self.assertNotIn("riesgo", out)
-        self.assertIn("dec: resuelto el 2026-12-12 (PR 9)", out)
+        self.assertIn("evento «resuelto» el 2026-12-12 (PR 9)", out)
+        self.assertEqual(out.count("  - dec ("), 1)  # el ítem y su evento, una sola vez
         # Una marca ilegible no silencia: muestra el resumen completo.
         state.write_text("{roto", encoding="utf-8")
         self.assertIn("riesgo", r.run("--digest", "--today", "2026-12-11", "--state", str(state))[1])
@@ -492,6 +496,281 @@ class SecondCycle(unittest.TestCase):
         _, snap = pt.digest([it], D("2026-12-11"), 14, None)
         lines, _ = pt.digest([it], D("2026-12-12"), 14, {"markedAt": "2026-12-11", "snapshot": snap})
         self.assertTrue(any("recordatorio vencido · vencimiento vence hoy" in l for l in lines), lines)
+
+
+def sh(root, *args):
+    return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+
+
+class ThirdCycle(unittest.TestCase):
+    """Tercer ciclo (revisión de Codex del 2026-12-12): N04, N05, N06 y N14. Invariantes
+    sobre familias generadas de entradas, no solo los contraejemplos informados."""
+
+    E0 = {"at": "2026-12-01", "event": "detectado", "evidence": "e0"}
+
+    def ext(self, frm, to, decision="VCX-D099"):
+        return {"from": frm, "to": to, "decision": decision, "authority": "A2"}
+
+    # N04: el veredicto de un rango explícito depende solo de sus objetos.
+    def test_range_verdict_does_not_depend_on_checkout(self):
+        a = item(id="a", dueAt="2026-12-10", reviewAt="2026-12-10", paths=["src/**"])
+        b = item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10", status="closed", verification="v1",
+                 evidenceRevision="r1", history=[self.E0])
+        r = Repo([a, b])
+        r.decisions("VCX-D099", about="prórroga de a hasta 2026-12-24")
+        r.commit("base")
+        root = r.root
+        base = sh(root, "rev-parse", "HEAD")
+        sh(root, "branch", "-M", "main")
+        commits = {"base": base}
+
+        def branch(name, start, steps):
+            sh(root, "checkout", "-q", "-B", name, start)
+            for label, items in steps:
+                r.write(items)
+                (root / "src").mkdir(exist_ok=True)
+                (root / "src" / f"{label}.txt").write_text(label, encoding="utf-8")
+                r.commit(label)
+                commits[label] = sh(root, "rev-parse", "HEAD")
+
+        a_ext = item(id="a", dueAt="2026-12-24", reviewAt="2026-12-24", paths=["src/**"], extensions=[self.ext("2026-12-10", "2026-12-24")])
+        b_open = dict(b, status="open")
+        branch("borra", base, [("borra", [a])])                                         # N04: b desaparece
+        branch("prorroga", base, [("prorroga", [a_ext, b])])                            # válida
+        branch("reabre", base, [("reabre", [a, dict(b_open, history=[self.E0, {}])])])  # N05: evento vacío
+        branch("reabre-bien", base, [("reabre-bien", [a, dict(b_open, evidenceRevision="r2", history=[self.E0, {"at": "2026-12-11", "event": "reabierto", "evidence": "e1"}])])])
+        # main avanza: borra el registro de decisiones (sin registro no hay autoridad en ese checkout).
+        sh(root, "checkout", "-q", "main")
+        (root / pt.DECISIONS).unlink()
+        r.commit("main sin registro")
+        commits["main"] = sh(root, "rev-parse", "HEAD")
+        # El commit de integración que generaría GitHub para el PR «prorroga».
+        sh(root, "checkout", "-q", "--detach", "main")
+        sh(root, "merge", "-q", "--no-edit", "prorroga")
+        commits["merge"] = sh(root, "rev-parse", "HEAD")
+
+        expected = {"borra": 2, "prorroga": 0, "reabre": 2, "reabre-bien": 0}
+        ranges = [(f"{commits['base']}...{commits[k]}", code) for k, code in expected.items()]
+        ranges += [(f"{commits['main']}...{commits[k]}", code) for k, code in expected.items()]  # base común = base
+        ranges += [(f"{commits['base']}..{commits[k]}", code) for k, code in expected.items()]
+
+        def dirty(kind):
+            if kind == "índice roto":
+                r.index.write_text("{", encoding="utf-8")
+            elif kind == "sin índice":
+                r.index.unlink(missing_ok=True)
+            elif kind == "replace":  # configuración local: refs/replace no cambia el objeto auditado
+                sh(root, "replace", "-f", commits["borra"], commits["prorroga"])
+
+        verdicts = {}
+        for (rng, code), checkout, kind in itertools.product(ranges, list(commits), ("limpio", "índice roto", "sin índice", "replace")):
+            sh(root, "checkout", "-q", "-f", "--detach", commits[checkout])
+            sh(root, "clean", "-qfd")
+            for ref in sh(root, "replace", "-l").split():
+                sh(root, "replace", "-d", ref)
+            dirty(kind)
+            with self.subTest(range=rng, checkout=checkout, variant=kind):
+                got = r.run("--range", rng, "--today", "2026-12-11", "--window", "3")
+                self.assertEqual(got[0], code, got[1])
+                self.assertEqual(verdicts.setdefault(rng, got), got)  # misma salida, no solo mismo código
+        self.assertEqual(len(verdicts), len(ranges))
+        r.close()
+
+    # N05: forma de los eventos de history, en cualquier modo.
+    def test_history_events_have_a_shape(self):
+        ok = [[], [self.E0], [self.E0, {"at": "2026-12-11", "event": "x"}]]
+        bad = [{}, None, [], "texto", 1, {"at": "2026-12-11"}, {"event": "x"}, {"at": "ayer", "event": "x"},
+               {"at": 20261211, "event": "x"}, {"at": "2026-12-11", "event": ""}, {"at": "2026-12-11", "event": None},
+               {"at": "2026-12-11", "event": "x", "evidence": ""}, {"at": "2026-12-11", "event": "x", "evidence": None},
+               {"at": "2026-12-11", "event": "x", "evidence": 5}, {"at": "2026-12-11", "event": "x", "otro": 1}]
+        histories = [(h, True) for h in ok] + [([ev], False) for ev in bad] + [([self.E0, ev], False) for ev in bad]
+        histories += [({}, False), ("x", False), (None, False)]
+        for hist, valid in histories:
+            with self.subTest(history=hist):
+                it = item(history=hist)
+                if valid:
+                    pt.validate_item(it, "w")
+                else:
+                    self.assertRaises(pt.DataError, pt.validate_item, it, "w")
+        # Por CLI: un evento ilegible es exit 2 también en --digest, no AttributeError.
+        r = Repo([item(id="n", history=[None])])
+        for args in (("--paths",), ("--digest",)):
+            code, out = r.run(*args, "--today", "2026-12-11")
+            self.assertEqual(code, 2, out)
+            self.assertIn("history[0]", out)
+        r.close()
+
+    # N05: una reapertura necesita evidencia materialmente nueva.
+    def test_reopen_needs_new_evidence(self):
+        closed = item(id="z", dueAt="2026-12-10", reviewAt="2026-12-10", status="closed", verification="v1",
+                      evidenceRevision="r1", history=[self.E0])
+        ev = lambda e: {"at": "2026-12-11", "event": "reabierto", **({"evidence": e} if e is not None else {})}
+        cases = {  # nombre: (history nueva, evidenceRevision, válido)
+            "sin evento": ([self.E0], "r1", False),
+            "evento sin evidencia": ([self.E0, ev(None)], "r2", False),
+            "evidencia repetida de history": ([self.E0, ev("e0")], "r2", False),
+            "evidencia = verificación del cierre": ([self.E0, ev("v1")], "r2", False),
+            "evidencia = evidenceRevision anterior": ([self.E0, ev("r1")], "r2", False),
+            "evidencia nueva, misma evidenceRevision": ([self.E0, ev("e1")], "r1", False),
+            "evidencia nueva, sin evidenceRevision": ([self.E0, ev("e1")], None, False),
+            "historia reescrita": ([ev("e1")], "r2", False),
+            "evidencia nueva y revisión nueva": ([self.E0, ev("e1")], "r2", True),
+            "dos eventos, uno nuevo": ([self.E0, ev("e0"), ev("e1")], "r2", True),
+        }
+        reopened = {"open": {}, "resolved": {"closure": "c"}, "blocked": {"blockedBy": "otro"}}
+        r = Repo([closed])
+        r.commit("base")
+        for (name, (hist, rev, valid)), (status, extra) in itertools.product(cases.items(), reopened.items()):
+            it = dict(closed, status=status, history=hist, **extra)
+            it.pop("evidenceRevision")
+            if rev:
+                it["evidenceRevision"] = rev
+            r.write([it])
+            r.commit(name)
+            code, out = r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")
+            subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=r.root, check=True)
+            with self.subTest(case=name, status=status):
+                self.assertEqual(code, 0 if valid else 2, out)
+        # Un ítem sin evidenceRevision se reabre con un evento de evidencia nueva.
+        plain = item(id="p", status="closed", verification="v1")
+        r.write([plain])
+        r.commit("plain")
+        for hist, valid in (([], False), ([ev("v1")], False), ([ev("e9")], True)):
+            r.write([dict(plain, status="open", history=hist)])
+            r.commit("reabre plain")
+            code, out = r.run("--range", "HEAD~1...HEAD")
+            subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=r.root, check=True)
+            self.assertEqual(code, 0 if valid else 2, out)
+        r.close()
+
+    # N06: el primer índice no está exento; sin registro no hay autoridad.
+    def test_first_index_is_validated(self):
+        documented = item(id="t", dueAt="2027-01-21", reviewAt="2027-01-21", extensions=[self.ext("2027-01-18", "2027-01-21")])
+        plain = item(id="t", dueAt="2027-01-18", reviewAt="2027-01-18")
+        for base_registry, head_registry, it, expect in itertools.product((True, False), (True, False), (documented, plain), (None,)):
+            r = Repo([])
+            r.index.unlink()
+            (r.root / "README.md").write_text("x", encoding="utf-8")
+            if base_registry:
+                r.decisions("VCX-D099", about="prórroga de t hasta 2027-01-21")
+            r.commit("base sin índice")
+            if head_registry and not base_registry:
+                r.decisions("VCX-D099", about="prórroga de t hasta 2027-01-21")
+            if not head_registry and base_registry:
+                (r.root / pt.DECISIONS).unlink()
+            r.write([it])
+            r.commit("primer índice")
+            code, out = r.run("--range", "HEAD~1...HEAD", "--today", "2027-01-01")
+            with self.subTest(base_registry=base_registry, head_registry=head_registry, extensions=bool(it.get("extensions"))):
+                self.assertEqual(code, 2 if it.get("extensions") else 0, out)
+            r.close()
+        # Una prórroga existente pierde validez si el extremo auditado ya no tiene su fila.
+        r = Repo([documented])
+        r.decisions("VCX-D099", about="prórroga de t hasta 2027-01-21")
+        r.commit("base")
+        r.decisions("VCX-D100", about="otra cosa")
+        r.commit("se quita la fila")
+        code, out = r.run("--range", "HEAD~1...HEAD")
+        self.assertEqual(code, 2, out)
+        self.assertIn("VCX-D099, que no está", out)
+        r.close()
+
+    # N14: un cierre verificado es novedad aunque el ítem ya no esté activo.
+    def test_codex_n14_counterexample(self):
+        it = item(id="c", reviewAt="2026-12-01", dueAt="2026-12-01", authority="A2", history=[self.E0])
+        load = lambda raw: [pt.validate_item(raw, "c")]
+        _, snap = pt.digest(load(it), D("2026-12-11"), 14, None)
+        seen = {"markedAt": "2026-12-11", "snapshot": snap}
+        lines, snap2 = pt.digest(load(dict(it, status="closed", verification="fixture")), D("2026-12-11"), 14, seen)
+        self.assertIn("Cierres verificados:", lines)
+        self.assertTrue(any("cerrado con verificación: fixture" in l for l in lines), lines)
+        # Ya presentado: no se repite, ni cuando sus fechas cambian de estado con el día.
+        seen = {"markedAt": "2026-12-11", "snapshot": snap2}
+        for day in ("2026-12-11", "2026-12-20", "2027-03-01"):
+            self.assertEqual(pt.digest(load(dict(it, status="closed", verification="fixture")), D(day), 14, seen)[0],
+                             ["Crianza: sin novedades desde 2026-12-11."])
+
+    # H6, M4 y N14 juntos: secuencias generadas de transiciones.
+    def test_digest_generated_transitions(self):
+        window = 3
+
+        def state(when, today):  # oráculo independiente de date_state
+            days = (D(when) - today).days
+            return "vencido" if days < 0 else "vence hoy" if days == 0 else "próximo" if days <= window else None
+
+        def view(raw, today):
+            v = {k: raw.get(k) for k in ("status", "severity", "reviewAt", "dueAt", "verification", "evidenceRevision")}
+            v["events"] = len(raw.get("history", []))
+            v["states"] = None if raw["status"] == "closed" else (state(raw["reviewAt"], today), state(raw["dueAt"], today))
+            return v
+
+        def expected_tokens(old, new):
+            if old is None:
+                return ["nuevo"]
+            if old == new or (old["status"] == new["status"] == "closed" and dict(old, states=None) == dict(new, states=None)):
+                return None
+            tokens = []
+            if new["status"] == "closed" and old["status"] != "closed":
+                tokens.append("cerrado con verificación")
+            if old["status"] == "closed" and new["status"] != "closed":
+                tokens.append("reabierto")
+            if old["severity"] != new["severity"]:
+                tokens.append(f"severidad: {old['severity']} → {new['severity']}")
+            if old["reviewAt"] != new["reviewAt"]:
+                tokens.append("recordatorio")
+            if new["states"] and old["states"] and old["states"][1] != new["states"][1]:
+                tokens.append("vencimiento")
+            return tokens
+
+        total = news_seen = 0
+        for seed in range(60):
+            rnd = random.Random(seed)
+            today, items, step = D("2026-12-01"), {}, 0
+            seen, marked_view = None, {}
+            for step in range(30):
+                op = rnd.choice(("open", "open", "severity", "remind", "advance", "advance", "close", "reopen", "noop"))
+                live = [k for k, v in items.items() if v["status"] != "closed"]
+                closed = [k for k, v in items.items() if v["status"] == "closed"]
+                if op == "open" or not items:
+                    due = str(today + dt.timedelta(days=rnd.randint(-2, 6)))
+                    items[f"i{len(items)}"] = item(id=f"i{len(items)}", reviewAt=due, dueAt=due, status="open",
+                                                   severity=rnd.choice(pt.SEVERITIES), authority=rnd.choice(("A2", "A0")))
+                elif op == "severity":
+                    k = rnd.choice(list(items))
+                    items[k]["severity"] = rnd.choice([s for s in pt.SEVERITIES if s != items[k]["severity"]])
+                elif op == "remind" and live:
+                    k = rnd.choice(live)
+                    items[k]["reviewAt"] = str(today + dt.timedelta(days=rnd.choice([d for d in range(0, 7) if str(today + dt.timedelta(days=d)) != items[k]["reviewAt"]])))
+                elif op == "advance":
+                    today += dt.timedelta(days=rnd.randint(1, 3))
+                elif op == "close" and live:
+                    k = rnd.choice(live)
+                    items[k].update(status="closed", verification=f"v{step}")
+                    items[k].setdefault("history", []).append({"at": str(today), "event": "cerrado", "evidence": f"v{step}"})
+                elif op == "reopen" and closed:
+                    k = rnd.choice(closed)
+                    items[k].update(status="open", evidenceRevision=f"r{step}")
+                    items[k]["history"].append({"at": str(today), "event": "reabierto", "evidence": f"e{step}"})
+                loaded = [pt.validate_item(json.loads(json.dumps(v)), k) for k, v in items.items()]
+                lines, snap = pt.digest(loaded, today, window, seen)
+                current = {k: view(v, today) for k, v in items.items()}
+                if seen is not None:
+                    expect = {k: t for k, t in ((k, expected_tokens(marked_view.get(k), current[k])) for k in items) if t is not None}
+                    with self.subTest(seed=seed, step=step, op=op):
+                        for k in items:  # cada ítem, a lo sumo una vez
+                            hits = [l for l in lines if l.startswith(f"  - {k} (")]
+                            self.assertEqual(len(hits), 1 if k in expect else 0, (k, lines))
+                            for token in expect.get(k, []):
+                                self.assertIn(token, hits[0])
+                        if not expect:
+                            self.assertEqual(lines, [f"Crianza: sin novedades desde {seen['markedAt']}."])
+                    news_seen += len(expect)
+                total += 1
+                if rnd.random() < 0.7:  # a veces el Owner no mira: los cambios se acumulan
+                    seen, marked_view = {"markedAt": str(today), "snapshot": snap}, current
+                    self.assertEqual(pt.digest(loaded, today, window, seen)[0], [f"Crianza: sin novedades desde {today}."])
+        self.assertGreater(total, 1500)
+        self.assertGreater(news_seen, 500)
 
 
 if __name__ == "__main__":

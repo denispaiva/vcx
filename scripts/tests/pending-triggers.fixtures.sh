@@ -67,7 +67,12 @@ SUM="$W/summary.md"; : > "$SUM"
 out=$(cd "$R" && GITHUB_STEP_SUMMARY="$SUM" python3 -I "$S" --range HEAD~1...HEAD --today 2026-11-09 --window 0 --github 2>&1)
 has "range dispara" "$out" "::warning title=Pendiente disparo: cfg::"
 grep -q '| disparo | `cfg`' "$SUM" && ok "resumen del job escrito" || bad "resumen: $(cat "$SUM")"
-triggers '{"schemaVersion":1,"items":['; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --github 2>&1); code "github con datos inválidos" 2 $?; has "anotación de error" "$out" "::error title=Pendientes con disparador::"
+# --range lee los objetos del rango, no el checkout: un índice roto solo en el árbol
+# de trabajo no cambia el veredicto; roto en el commit auditado, sí.
+triggers '{"schemaVersion":1,"items":['; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --today 2026-11-09 --github 2>&1); code "range ignora el árbol de trabajo" 0 $?
+git -C "$R" commit -qam roto; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --github 2>&1); code "github con datos inválidos" 2 $?; has "anotación de error" "$out" "::error title=Pendientes con disparador::"
+out=$(cd "$R" && python3 -I "$S" --range HEAD 2>&1); code "range sin .. ni ..." 2 $?
+out=$(cd "$R" && python3 -I "$S" --range HEAD~1...no-existe 2>&1); code "range con revisión inexistente" 2 $?; has "nombra la revisión" "$out" "no-existe"
 
 rm -rf "$W"
 echo "--- $pass PASS, $fail FAIL"
