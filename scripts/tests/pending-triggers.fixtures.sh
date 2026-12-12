@@ -26,7 +26,7 @@ out=$(run --today 2026-11-09); code "sin fuentes" 0 $?; [ -z "$out" ] && ok "sin
 # 2. Datos inválidos: exit 2 con diagnóstico, nunca un silencio que parezca limpio.
 newrepo invalido
 triggers '{"schemaVersion":1,"items":[' ; out=$(run --today 2026-11-09); code "JSON roto" 2 $?; has "JSON roto nombra el archivo" "$out" "pending-triggers.json"
-triggers '{"schemaVersion":2,"items":[]}'; run --today 2026-11-09 >/dev/null; code "schemaVersion desconocida" 2 $?
+triggers '{"schemaVersion":3,"items":[]}'; run --today 2026-11-09 >/dev/null; code "schemaVersion desconocida" 2 $?
 triggers '{"schemaVersion":1,"items":[{"id":"x","decision":"D","title":"T"}]}'; out=$(run --today 2026-11-09); code "falta reviewAt" 2 $?; has "nombra el campo" "$out" "reviewAt"
 triggers '{"schemaVersion":1,"items":[{"id":"x","decision":"D","title":"T","reviewAt":"2026-13-40"}]}'; run --today 2026-11-09 >/dev/null; code "fecha imposible" 2 $?
 triggers '{"schemaVersion":1,"items":[{"id":"x","decision":"D","title":"T","reviewAt":"2026-12-09"},{"id":"x","decision":"D","title":"T","reviewAt":"2026-12-09"}]}'; run --today 2026-11-09 >/dev/null; code "id repetido" 2 $?
@@ -50,7 +50,7 @@ newrepo tooling
 printf '%s' '{"candidate":{"id":"skill-a"},"expiresAt":"2027-01-31T00:50:00.000Z","humanDecision":{"status":"approved_with_exception","reviewAt":"2026-12-02"}}' > "$R/docs/tooling/evaluations/skill-a.evaluation.json"
 printf '%s' '{"candidate":{"id":"skill-b"},"humanDecision":{"status":"rejected"}}' > "$R/docs/tooling/evaluations/skill-b.evaluation.json"
 out=$(run --today 2026-12-03); has "revisión de tooling vencida" "$out" "tooling:skill-a"; has "con su estado" "$out" "approved_with_exception"; hasnt "sin fechas no aparece" "$out" "skill-b"
-out=$(run --today 2027-02-01); has "expiresAt vencido" "$out" "vencimiento vencida el 2027-01-31"
+out=$(run --today 2027-02-01); has "expiresAt vencido" "$out" "vencimiento venció el 2027-01-31"
 printf '%s' '{"candidate":{"id":"skill-c"},"expiresAt":"mañana"}' > "$R/docs/tooling/evaluations/skill-c.evaluation.json"
 run --today 2026-12-03 >/dev/null; code "expiresAt inválido" 2 $?
 
@@ -67,7 +67,12 @@ SUM="$W/summary.md"; : > "$SUM"
 out=$(cd "$R" && GITHUB_STEP_SUMMARY="$SUM" python3 -I "$S" --range HEAD~1...HEAD --today 2026-11-09 --window 0 --github 2>&1)
 has "range dispara" "$out" "::warning title=Pendiente disparo: cfg::"
 grep -q '| disparo | `cfg`' "$SUM" && ok "resumen del job escrito" || bad "resumen: $(cat "$SUM")"
-triggers '{"schemaVersion":1,"items":['; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --github 2>&1); code "github con datos inválidos" 2 $?; has "anotación de error" "$out" "::error title=Pendientes con disparador::"
+# --range lee los objetos del rango, no el checkout: un índice roto solo en el árbol
+# de trabajo no cambia el veredicto; roto en el commit auditado, sí.
+triggers '{"schemaVersion":1,"items":['; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --today 2026-11-09 --github 2>&1); code "range ignora el árbol de trabajo" 0 $?
+git -C "$R" commit -qam roto; out=$(cd "$R" && python3 -I "$S" --range HEAD~1...HEAD --github 2>&1); code "github con datos inválidos" 2 $?; has "anotación de error" "$out" "::error title=Pendientes con disparador::"
+out=$(cd "$R" && python3 -I "$S" --range HEAD 2>&1); code "range sin .. ni ..." 2 $?
+out=$(cd "$R" && python3 -I "$S" --range HEAD~1...no-existe 2>&1); code "range con revisión inexistente" 2 $?; has "nombra la revisión" "$out" "no-existe"
 
 rm -rf "$W"
 echo "--- $pass PASS, $fail FAIL"
