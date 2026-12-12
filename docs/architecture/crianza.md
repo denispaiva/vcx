@@ -63,7 +63,61 @@ Ninguna extensión de vencimiento es automática.
 | Registro de resultados y de correcciones, línea base y propuestas | Implementado, validado con fixtures; sin datos reales todavía | Solera#140 |
 | Captura automática por hooks o eventos del harness | Diseñado, no implementado | [Diseño 2A](../superpowers/specs/2026-12-11-crianza-fase-2a-design.md#captura-automática-futura) |
 | Evaluación de candidatos y experimento de seis pares | Diseñado, no ejecutado | [Diseño 2A](../superpowers/specs/2026-12-11-crianza-fase-2a-design.md) |
-| Piloto de Conductor | Protocolo preparado, no ejecutado | [Diseño 2A](../superpowers/specs/2026-12-11-crianza-fase-2a-design.md#piloto-local-de-conductor) |
+| Piloto L1 de Conductor | Autorizado (VCX-D088) y preparado; sin sesiones ejecutadas desde esta implementación | [Orquestación L0 a L4](#orquestación-l0-a-l4-experimental) |
+
+## Orquestación L0 a L4 (experimental)
+
+Marco adoptado como hipótesis en VCX-D088. Describe cuánto de la coordinación entre agentes deja de hacer el Owner a mano; no mide la calidad de un modelo.
+
+| Nivel | Qué es | Estado |
+|---|---|---|
+| L0 · agentes independientes | Cada harness trabaja por separado y el Owner traslada prompts e informes | Línea base: Crianza v1 |
+| L1 · colaboración coordinada por Conductor | Sesiones de Claude Code y Codex en workspaces aislados, con contrato portable de traspaso | Autorizado; en ejecución por el Owner |
+| L2 · orquestación asistida por Barenboim | Barenboim propone clase, modelo y sesión para cada paso; el Owner confirma | Se prepara, no se activa |
+| L3 · orquestación automática supervisada | Los traspasos se disparan solos dentro de lo autorizado; el Owner supervisa y puede cortar | Solo diseño conceptual |
+| L4 · orquestación adaptativa por Crianza | Las reglas de orquestación cambian con la evidencia acumulada, con reversión verificada | Solo diseño conceptual |
+
+Ninguna transición es automática: cada una la autoriza el Owner. Los umbrales son hipótesis iniciales de evaluación; cumplirlos no alcanza para promover.
+
+### Indicadores y denominadores
+
+| Indicador | Definición | Denominador |
+|---|---|---|
+| Tarea | Unidad con identidad propia y criterio de aceptación: un PR, o un hallazgo del índice sin PR. Se cuenta una vez, en el nivel donde se ejecutó, aunque intervengan varias sesiones o harnesses | — |
+| Tarea evaluada | Tarea con resultado registrado (`accepted`, `accepted-with-changes`, `rejected`, `abandoned`) dentro de la ventana | — |
+| Traspaso exitoso | La sesión receptora hizo su paso solo con el contrato portable, sin que el Owner reconstruyera contexto | Traspasos intentados |
+| Trazabilidad | Se puede reconstruir el resultado desde fuentes: PR, SHA base y final, contrato, revisión y registro | Tareas evaluadas |
+| Intervención manual | Acción del Owner que no es una decisión A2 y sin la cual el trabajo no avanza: trasladar informes, reconstruir contexto, crear sesiones o retransmitir hallazgos | Eventos por tarea; la reducción es 1 − promedio del nivel ÷ promedio de la línea base |
+| Calidad | Hallazgos materiales aceptados de la revisión independiente por tarea | Tareas revisadas; «sin degradación» compara contra la línea base |
+| Incidente de escritura | Dos escritores en el mismo checkout, o una escritura fuera del workspace propio (`git status` y `git worktree list` antes y después) | Absoluto: cero |
+| Gasto | Gasto variable adicional | Absoluto: USD 0 (VCX-D088) |
+| Recuperación | Una sesión cortada se retoma con solo el contrato; manual en L1, asistida en L2, automática en L3 | Casos verificados |
+
+| Transición | Tareas acumuladas | Traspasos exitosos | Trazabilidad | Reducción de intervención | Además |
+|---|---|---|---|---|---|
+| L1 → L2 | 10 | 90 % | 100 % | 20 % | Sin incidentes de escritura, violaciones de autoridad ni gasto no autorizado; sin degradación material de calidad; recuperación manual verificada |
+| L2 → L3 | 30 | 95 % | 100 % | 40 % | Recuperación asistida; interfaces soportadas; pruebas de rechazo y recuperación |
+| L3 → L4 | 100 | 98 % | 100 % | 60 % | Recuperación automática; mejora sostenida; controles y reversión verificados |
+
+**Ventanas.** L1 se mide desde la primera sesión ejecutada en Conductor hasta la evaluación de `conductor-l1-pilot` (2026-12-28) o hasta 10 tareas, lo que llegue primero. Con menos de 10 tareas el resultado es «sin datos suficientes»: no se calculan porcentajes. Las tareas no se arrastran de un nivel a otro.
+
+### Línea base (L0, antes de Conductor)
+
+Crianza v1, implementado el 2026-12-11 por Claude Code desde la terminal:
+
+- Cuatro PR implementados en una sesión.
+- Una revisión independiente de Codex sobre los cuatro, que según su informe reprodujo 95 pruebas y reportó siete hallazgos adicionales (H1 a H7, 1,75 por PR). Las correcciones se hicieron en la misma sesión de terminal.
+- Dos traspasos, autor → revisor y revisor → autor, los dos por traslado manual del Owner: prompt e informe.
+- Sin medir: tiempo hasta un resultado aceptado y consumo de cupo. No hay contador disponible y no se completan con estimaciones.
+
+Lo que mejore desde acá se atribuye a Conductor solo si ocurre en sesiones ejecutadas en Conductor.
+
+### Limitaciones observadas del harness (2026-12-11)
+
+- La CLI `conductor` incluida gestiona workspaces **cloud** y necesita un token de API: no sirve para L1 local sin cambiar credenciales.
+- Los workspaces y sesiones locales se crean desde la app, o con herramientas de control que solo existen dentro de una sesión de Conductor. Desde una terminal externa no hay una interfaz soportada, así que el Owner crea las sesiones.
+- Cada workspace es un worktree del checkout local. Carga `AGENTS.md` y `CLAUDE.md` del repositorio y las instrucciones globales del usuario. La memoria automática de Claude Code depende de la ruta del proyecto, así que no se comparte con las sesiones de terminal: el contrato portable cubre ese hueco.
+- Conductor crea los workspaces desde `origin` y no mueve la rama del checkout raíz.
 
 ## Fuera de esta etapa
 

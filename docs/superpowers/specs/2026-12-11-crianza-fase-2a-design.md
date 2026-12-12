@@ -91,4 +91,4 @@ Conductor se trata como consola visual opcional, gestor de workspaces, entorno p
 5. **Continuidad portable.** Se corta la sesión y se retoma en otra con solo el issue, el SHA y `resume.mjs` como contrato. Se comprueba que no haga falta el historial del chat.
 6. **Registro.** Un resultado en `ledger.mjs` con retrabajo e intervención, y un hallazgo en el índice si algo falló.
 
-Antes de ejecutarlo: decidir `conductor-new-agents` (VCX-D087) y hacer `settings-static-review`, porque el piloto agrega configuración de agentes.
+Autorizado como L1 en VCX-D088. Corrección del 2026-12-11: esta sección pedía `settings-static-review` antes del piloto «porque agrega configuración de agentes», sin decisión que lo sostuviera. Conductor guarda su configuración en la app, no en las rutas de SEC-25, así que esa revisión no bloquea el piloto. Lo que sí rige: antes de una sesión escritora, el Owner mira en Settings el modo de aprobación de herramientas y que no haya MCP agregados. Los agentes nuevos (`conductor-new-agents`) quedan fuera del piloto.

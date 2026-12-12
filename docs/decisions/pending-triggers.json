@@ -19,7 +19,14 @@
       "owner": "vcx",
       "authority": "A2",
       "severity": "media",
-      "action": "Retomar antes del piloto de Conductor, que agrega configuración de agentes; la revisión es de lectura y su resultado decide si se descarta"
+      "action": "No bloquea el piloto de Conductor: ninguna decisión lo condiciona y Conductor guarda su configuración en la app, no en estas rutas (VCX-D088). Antes de una sesión escritora en Conductor, el Owner mira en Settings el modo de aprobación de herramientas y que no haya MCP agregados. La revisión estática sigue pendiente A2: hacerla o aplicar su criterio de descarte",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "recomendación corregida",
+          "evidence": "la condición «antes del piloto de Conductor» la había escrito Claude Code en efa91ee, sin decisión que la respalde"
+        }
+      ]
     },
     {
       "id": "spend-cache-subagents",
@@ -285,8 +292,27 @@
       "severity": "baja",
       "authority": "A2",
       "reviewAt": "2026-12-18",
-      "action": "Decidir si entran al piloto de Conductor; autenticar opencode con un proveedor es una conexión nueva, fuera del alcance autorizado el 2026-12-11",
-      "closure": "decisión registrada: dentro o fuera del alcance de Barenboim y del piloto"
+      "action": "Para el piloto, decidido: no se activan (VCX-D088). Queda decidir si opencode y antigravity entran al catálogo y a la política de Barenboim o se registran solo como observados",
+      "closure": "decisión registrada: dentro o fuera del alcance de Barenboim y del piloto",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "decisión parcial del Owner",
+          "evidence": "VCX-D088: fuera del alcance del piloto L1"
+        }
+      ]
+    },
+    {
+      "id": "conductor-l1-pilot",
+      "decision": "VCX-D088",
+      "title": "Evaluar el piloto L1 de Conductor con sus indicadores y decidir continuar, preparar L2 o retirarlo",
+      "paths": [],
+      "reviewAt": "2026-12-28",
+      "dueAt": "2026-12-28",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Contar las tareas del piloto con los denominadores de docs/architecture/crianza.md; con menos de 10 tareas, informar «sin datos suficientes» y decidir extender o retirar, sin promover"
     }
   ]
 }
