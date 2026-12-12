@@ -93,19 +93,27 @@ def read_index(path):
 
 
 def registered_decisions(root):
-    """IDs de la tabla del registro de decisiones. Que una prórroga nombre una fila
-    existente se comprueba; que el Owner la haya decidido lo acredita esa fila, no
-    este script."""
+    """Filas del registro de decisiones, por ID: {"VCX-Dnnn": texto de la fila}.
+    None si el registro no está. Que una prórroga nombre una fila existente que
+    menciona el pendiente y la fecha nueva se comprueba; que el Owner la haya
+    decidido lo acredita esa fila, no este script."""
     path = root / DECISIONS
     if not path.exists():
         return None
-    return set(re.findall(r"^\| *\[?(VCX-D\d{3})\b", path.read_text(encoding="utf-8"), re.M))
+    rows = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^\| *\[?(VCX-D\d{3})\b", line)
+        if m:
+            rows[m.group(1)] = line
+    return rows
 
 
 def validate_item(it, where, decisions=None):
     """Valida un ítem y devuelve su forma evaluable. Los campos de cierre son opcionales.
-    `decisions`: IDs registrados; None si el registro no está disponible (pruebas
-    sin repositorio), y entonces la referencia de una prórroga no se verifica."""
+    `decisions`: filas del registro por ID; None si el registro no está disponible.
+    Sin registro, un ítem sin prórrogas se valida igual, pero una prórroga falla
+    cerrado: su autoridad no se puede verificar (revisión de Codex del 2026-12-11,
+    segundo ciclo: la ausencia del registro desactivaba la comprobación)."""
     for key in ("id", "decision", "title", "reviewAt"):
         if not isinstance(it.get(key), str) or not it[key].strip():
             raise DataError(f"{where}: falta {key}")
@@ -137,8 +145,15 @@ def validate_item(it, where, decisions=None):
             raise DataError(f"{where}: extensions[{n}] tiene que declarar authority A2: solo el Owner prorroga")
         if not DECISION_ID.match(e["decision"]):
             raise DataError(f"{where}: extensions[{n}].decision tiene que ser un ID del registro (VCX-Dnnn), no texto libre: {e['decision']!r}")
-        if decisions is not None and e["decision"] not in decisions:
+        if decisions is None:
+            raise DataError(f"{where}: extensions[{n}] cita {e['decision']}, pero no se puede leer {DECISIONS}: sin el registro, la autoridad de una prórroga no se verifica")
+        if e["decision"] not in decisions:
             raise DataError(f"{where}: extensions[{n}] cita {e['decision']}, que no está en {DECISIONS}")
+        # Que la decisión exista no prueba que autorice esta prórroga: su fila
+        # tiene que nombrar el pendiente y la fecha nueva.
+        row = decisions[e["decision"]]
+        if not re.search(rf"(?<![\w-]){re.escape(it['id'])}(?![\w-])", row) or str(e["to"])[:10] not in row:
+            raise DataError(f"{where}: extensions[{n}] cita {e['decision']}, pero su fila no nombra el pendiente {it['id']} y la fecha {str(e['to'])[:10]}: no acredita esta prórroga")
     if exts and (due is None or str(due) != exts[-1]["to"][:10]):
         raise DataError(f"{where}: dueAt tiene que ser el `to` de la última prórroga")
     for n in range(1, len(exts)):
@@ -248,11 +263,20 @@ def history_problems(root, rng, items):
         if exts[: len(prev_exts)] != prev_exts:
             problems.append(f"{pid}: se reescribió una prórroga anterior; las prórrogas se agregan, no se editan")
             continue
-        prev_due = prev.get("dueAt") or prev.get("reviewAt")
+        prev_hist = prev.get("history", []) if isinstance(prev.get("history"), list) else []
+        if raw.get("history", [])[: len(prev_hist)] != prev_hist:
+            problems.append(f"{pid}: se editó o se quitó un evento de history; la historia se agrega, no se reescribe")
+        # Vencimiento efectivo: dueAt, o reviewAt en un ítem del esquema 1. No se
+        # mueve ni se borra sin una prórroga nueva (revisión de Codex del
+        # 2026-12-11, segundo ciclo: quitar dueAt salteaba la comprobación).
+        prev_due = str(prev.get("dueAt") or prev.get("reviewAt") or "")[:10]
+        now_due = str(raw.get("dueAt") or raw.get("reviewAt") or "")[:10]
+        if prev.get("dueAt") and not raw.get("dueAt"):
+            problems.append(f"{pid}: se quitó dueAt ({prev_due}); el vencimiento original no se borra")
         added = exts[len(prev_exts):]
         if not added:
-            if raw.get("dueAt") and prev_due and raw["dueAt"] != prev_due:
-                problems.append(f"{pid}: dueAt pasó de {prev_due} a {raw['dueAt']} sin una prórroga registrada (extensions con decision del Owner)")
+            if prev_due and now_due != prev_due:
+                problems.append(f"{pid}: el vencimiento efectivo pasó de {prev_due} a {now_due} sin una prórroga registrada (extensions con decision del Owner)")
             continue
         if added[0]["from"][:10] != str(prev_due)[:10]:
             problems.append(f"{pid}: la prórroga nueva parte de {added[0]['from']}, pero el vencimiento efectivo anterior era {prev_due}")
@@ -304,13 +328,19 @@ def worst_state(it, today, window):
     return None
 
 
+def date_states(it, today, window):
+    """Estado temporal de cada fecha por separado (recordatorio, vencimiento): un
+    recordatorio vencido no oculta que el vencimiento llegó (revisión de Codex del
+    2026-12-11, segundo ciclo)."""
+    return [[label, str(d), date_state(d, today, window)[0]] for label, d in it["dates"]]
+
+
 def snapshot(items, today, window):
     """Lo que, si cambia, el Owner tiene que volver a ver. Incluye el estado temporal
-    derivado del día (próximo, vence hoy, vencido): un vencimiento ocurre sin que el
-    archivo cambie (revisión de Codex del 2026-12-11)."""
+    derivado del día de cada fecha (próximo, vence hoy, vencido): un vencimiento
+    ocurre sin que el archivo cambie (revisión de Codex del 2026-12-11)."""
     keys = ("severity", "authority", "action", "blockedBy", "evidenceRevision", "closure", "verification", "owner")
-    return {it["id"]: {"status": it["status"], "when": worst_state(it, today, window),
-                       "dates": [str(d) for _, d in it["dates"]],
+    return {it["id"]: {"status": it["status"], "dates": date_states(it, today, window),
                        "history": len(it["raw"].get("history", [])),
                        **{k: it["raw"].get(k) for k in keys if it["raw"].get(k) is not None}}
             for it in items}
@@ -347,7 +377,9 @@ def digest(items, today, window, seen=None):
         for it in group:
             shown.add(it["id"])
             raw = it["raw"]
-            state = " · ".join(filter(None, [STATUS_TEXT[it["status"]], worst(it)]))
+            states = date_states(it, today, window)
+            temporal = [st if len(states) == 1 else f"{label} {st}" for label, _, st in states if st]
+            state = " · ".join([STATUS_TEXT[it["status"]], *temporal])
             action = f" Recomendación: {raw['action']}" if raw.get("action") else ""
             lines.append(f"  - {it['id']} ({state}; {it['ref']}): {it['title']}.{action}")
     # Acciones nuevas: entradas de history más allá de las ya vistas, no por fecha

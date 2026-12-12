@@ -46,9 +46,10 @@ class Repo:
     def index(self):
         return self.root / pt.TRIGGERS
 
-    def decisions(self, *ids):
-        """Registro de decisiones mínimo, con las filas dadas."""
-        rows = "".join(f"| {i} | t | e | f |\n" for i in ids)
+    def decisions(self, *ids, about="t"):
+        """Registro de decisiones mínimo, con las filas dadas. `about` es el texto de
+        cada fila: una prórroga solo vale si la fila nombra el pendiente y la fecha."""
+        rows = "".join(f"| {i} | {about} | e | f |\n" for i in ids)
         (self.root / pt.DECISIONS).write_text("| ID | Decisión | Estado | Fuente |\n|---|---|---|---|\n" + rows, encoding="utf-8")
 
     def write(self, items, schema=2):
@@ -158,6 +159,7 @@ class Lifecycle(unittest.TestCase):
         r.commit("recordatorio")
         self.assertEqual(r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")[0], 0)
         # Con la prórroga decidida y registrada, pasa.
+        r.decisions("VCX-D999", "VCX-D998", about="prórroga de x hasta 2026-12-24")
         r.write([item(dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[{"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D999", "authority": "A2"}])])
         r.commit("prórroga del Owner")
         self.assertEqual(r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")[0], 0)
@@ -175,7 +177,7 @@ class History(unittest.TestCase):
 
     def setUp(self):
         self.r = Repo([item(id="a", dueAt="2026-12-10", reviewAt="2026-12-10"), item(id="b", dueAt="2026-12-10", reviewAt="2026-12-10")])
-        self.r.decisions("VCX-D058", "VCX-D099")
+        self.r.decisions("VCX-D058", "VCX-D099", about="prórrogas de a y c hasta 2026-12-24, 2027-01-15 y 2027-01-30")
         self.r.commit("base")
 
     def tearDown(self):
@@ -393,6 +395,103 @@ class Digest(unittest.TestCase):
         self.assertEqual(r.index.read_bytes(), before)
         self.assertEqual(sorted(p.name for p in r.root.iterdir()), [".git", "docs"])
         r.close()
+
+
+class SecondCycle(unittest.TestCase):
+    """Segundo ciclo de revisión de Codex del 2026-12-11 (A3, A4, M4). Familias de
+    casos, no solo los contraejemplos informados."""
+
+    # A3: el vencimiento efectivo no se borra ni se mueve sin una prórroga nueva.
+    def test_due_date_cannot_vanish_or_move(self):
+        shift = lambda d, n: str(D(d) + dt.timedelta(days=n))
+        for due, review in (("2026-12-10", "2026-12-10"), ("2026-12-20", "2026-12-12")):
+            r = Repo([item(id="a", dueAt=due, reviewAt=review, history=[{"event": "detected", "at": "2026-12-01"}])])
+            r.decisions("VCX-D099", about="t")
+            r.commit("base")
+            h = [{"event": "detected", "at": "2026-12-01"}]
+            bad = {
+                "quitar dueAt": item(id="a", reviewAt=review, history=h),
+                "quitar dueAt y correr reviewAt un año": item(id="a", reviewAt=shift(review, 365), history=h),
+                "quitar dueAt y correr reviewAt un día": item(id="a", reviewAt=shift(review, 1), history=h),
+                "dueAt vacío": item(id="a", dueAt="", reviewAt=review, history=h),
+                "adelantar dueAt": item(id="a", dueAt=shift(due, -1), reviewAt=shift(due, -1), history=h),
+                "atrasar dueAt": item(id="a", dueAt=shift(due, 30), reviewAt=review, history=h),
+                "quitar un evento de history": item(id="a", dueAt=due, reviewAt=review, history=[]),
+                "editar un evento de history": item(id="a", dueAt=due, reviewAt=review, history=[{"event": "detected", "at": "2026-11-01"}]),
+                "quitar history": item(id="a", dueAt=due, reviewAt=review),
+            }
+            good = {
+                "correr solo el recordatorio": item(id="a", dueAt=due, reviewAt=shift(review, 3), history=h),
+                "agregar un evento": item(id="a", dueAt=due, reviewAt=review, history=h + [{"event": "triaged", "at": "2026-12-11"}]),
+            }
+            for name, it in {**bad, **good}.items():
+                with self.subTest(due=due, review=review, case=name):
+                    r.write([it])
+                    r.commit(name)
+                    code, out = r.run("--range", "HEAD~1...HEAD", "--today", "2026-12-11")
+                    subprocess.run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=r.root, check=True)
+                    self.assertEqual(code, 2 if name in bad else 0, out)
+            r.close()
+
+    # A4: sin registro no hay prórroga válida, y la decisión tiene que nombrarla.
+    def test_extension_needs_a_registry_row_that_names_it(self):
+        ext = {"from": "2026-12-10", "to": "2026-12-24", "decision": "VCX-D099", "authority": "A2"}
+        it = item(id="sec-1", dueAt="2026-12-24", reviewAt="2026-12-24", extensions=[ext])
+        with self.assertRaisesRegex(pt.DataError, "sin el registro, la autoridad de una prórroga no se verifica"):
+            pt.validate_item(it, "w", None)
+        pt.validate_item(item(id="sec-1", dueAt="2026-12-10"), "w", None)  # sin prórrogas, sin registro: válido
+        rows = {
+            "prórroga de sec-1 hasta 2026-12-24": True,
+            "prórroga de sec-1": False,
+            "hasta 2026-12-24": False,
+            "prórroga de sec-10 hasta 2026-12-24": False,
+            "prórroga de xsec-1 hasta 2026-12-24": False,
+            "prórroga de sec-1 hasta 2026-12-25": False,
+            "otra cosa": False,
+        }
+        for text, ok in rows.items():
+            with self.subTest(row=text):
+                decisions = {"VCX-D099": f"| VCX-D099 | {text} | e | f |"}
+                if ok:
+                    pt.validate_item(it, "w", decisions)
+                else:
+                    with self.assertRaisesRegex(pt.DataError, "no acredita esta prórroga"):
+                        pt.validate_item(it, "w", decisions)
+        # Por CLI: un repositorio sin registro falla con diagnóstico, no en silencio.
+        r = Repo([it])
+        code, out = r.run("--today", "2026-12-11")
+        self.assertEqual(code, 2, out)
+        self.assertIn("no se puede leer docs/decisions/README.md", out)
+        r.close()
+
+    # M4: cada fecha tiene su propio estado; un cambio en cualquiera es novedad.
+    def test_each_date_state_is_news(self):
+        start = D("2026-12-01")
+        cases = 0
+        for r_off in range(0, 6):
+            for d_off in range(r_off + 1, 8):
+                review, due = start + dt.timedelta(days=r_off), start + dt.timedelta(days=d_off)
+                it = pt.validate_item(item(id="m", reviewAt=str(review), dueAt=str(due), authority="A2"), "m")
+                for n in range(0, 9):
+                    today = start + dt.timedelta(days=n)
+                    before = [pt.date_state(d, today, 2)[0] for d in (review, due)]
+                    after = [pt.date_state(d, today + dt.timedelta(days=1), 2)[0] for d in (review, due)]
+                    _, snap = pt.digest([it], today, 2, None)
+                    lines, _ = pt.digest([it], today + dt.timedelta(days=1), 2, {"markedAt": str(today), "snapshot": snap})
+                    quiet = lines == [f"Crianza: sin novedades desde {today}."]
+                    with self.subTest(review=str(review), due=str(due), today=str(today)):
+                        self.assertEqual(quiet, before == after, lines)
+                        if after[1] in ("vencido", "vence hoy") and before[1] != after[1]:
+                            self.assertTrue(any(f"vencimiento {after[1]}" in l for l in lines), lines)
+                    cases += 1
+        self.assertGreater(cases, 150)
+
+    def test_codex_m4_counterexample(self):
+        # Recordatorio ya vencido; el vencimiento llega hoy: el resumen lo informa.
+        it = pt.validate_item(item(id="m", reviewAt="2026-12-05", dueAt="2026-12-12", authority="A2"), "m")
+        _, snap = pt.digest([it], D("2026-12-11"), 14, None)
+        lines, _ = pt.digest([it], D("2026-12-12"), 14, {"markedAt": "2026-12-11", "snapshot": snap})
+        self.assertTrue(any("recordatorio vencido · vencimiento vence hoy" in l for l in lines), lines)
 
 
 if __name__ == "__main__":
