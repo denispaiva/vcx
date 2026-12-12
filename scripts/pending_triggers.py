@@ -80,10 +80,21 @@ def glob_regex(pattern):
 
 
 def parse_date(value, where):
+    if not isinstance(value, str):
+        raise DataError(f"{where}: fecha inválida {value!r}")
     try:
-        return dt.date.fromisoformat(str(value)[:10])
+        if "T" in value:
+            return dt.datetime.fromisoformat(value.replace("Z", "+00:00")).date()
+        return dt.date.fromisoformat(value)
     except ValueError:
         raise DataError(f"{where}: fecha inválida {value!r}")
+
+
+def require_text(value, where):
+    """Texto de contrato: el tipo se comprueba antes de normalizar espacios."""
+    if not isinstance(value, str) or not value.strip():
+        raise DataError(f"{where}: tiene que ser texto no vacío")
+    return value.strip()
 
 
 def git(root, *args):
@@ -207,14 +218,19 @@ def validate_item(it, where, decisions=None):
     status = it.get("status", "open")
     if status not in STATUSES:
         raise DataError(f"{where}: status {status!r} no es {', '.join(STATUSES)}")
-    if status == "blocked" and not str(it.get("blockedBy", "")).strip():
-        raise DataError(f"{where}: un pendiente bloqueado nombra qué lo bloquea (blockedBy)")
-    if status == "closed" and not str(it.get("verification", "")).strip():
-        raise DataError(f"{where}: un cierre necesita la evidencia de verificación (verification)")
+    if status == "blocked":
+        require_text(it.get("blockedBy"), f"{where}: un pendiente bloqueado nombra qué lo bloquea (blockedBy)")
+    if status == "closed":
+        require_text(it.get("verification"), f"{where}: un cierre necesita la evidencia de verificación (verification)")
     if "authority" in it and it["authority"] not in AUTHORITIES:
         raise DataError(f"{where}: authority {it['authority']!r} no es {', '.join(AUTHORITIES)}")
+    if it.get("authority") == "A1":
+        require_text(it.get("authorization"), f"{where}: A1 exige authorization")
     if "severity" in it and it["severity"] not in SEVERITIES:
         raise DataError(f"{where}: severity {it['severity']!r} no es {', '.join(SEVERITIES)}")
+    for key in ("fingerprint", "evidenceRevision", "responsible"):
+        if key in it:
+            require_text(it[key], f"{where}: {key}")
     review = parse_date(it["reviewAt"], where)
     due = parse_date(it["dueAt"], where) if it.get("dueAt") else None
     exts = it.get("extensions", [])
@@ -298,7 +314,8 @@ def load_items(tree):
             dates.append(("vencimiento", parse_date(d["expiresAt"], rel)))
         if dates:
             items.append({"id": f"tooling:{cid}", "ref": rel, "title": f"evaluación de {cid} ({status})",
-                          "paths": [], "dates": dates, "status": "open", "raw": {}, "indexed": False})
+                          "paths": [], "dates": dates, "status": "open",
+                          "raw": {"humanDecisionStatus": status}, "indexed": False})
     return items
 
 
@@ -361,6 +378,11 @@ def history_problems(base, items):
         if not isinstance(old, dict) or not isinstance(old.get("items"), list):
             return [f"el índice de la base ({base.rev}) no tiene una lista items: no se puede comprobar la historia"]
         before = {it.get("id"): it for it in old["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}
+    return transition_problems(before, items)
+
+
+def transition_problems(before, items):
+    """Aplica el mismo contrato de transición a la CI y al escritor local."""
     as_list = lambda v: v if isinstance(v, list) else []
     now = {item["id"]: item["raw"] for item in items if item.get("indexed")}
     problems = []
@@ -381,9 +403,10 @@ def history_problems(base, items):
             problems.append(f"{pid}: se editó o se quitó un evento de history; la historia se agrega, no se reescribe")
         elif prev.get("status") == "closed" and raw.get("status", "open") != "closed":
             # Reapertura: evidencia materialmente nueva, no solo una entrada más (N05).
-            known = {str(prev[k]) for k in ("evidenceRevision", "verification") if prev.get(k)}
-            known |= {h.get("evidence") for h in prev_hist if isinstance(h, dict)}
-            fresh = [h for h in hist[len(prev_hist):] if h.get("evidence") and h["evidence"] not in known]
+            normalized = lambda value: value.strip() if isinstance(value, str) and value.strip() else None
+            known = {normalized(prev[k]) for k in ("evidenceRevision", "verification") if normalized(prev.get(k))}
+            known |= {normalized(h.get("evidence")) for h in prev_hist if isinstance(h, dict) and normalized(h.get("evidence"))}
+            fresh = [h for h in hist[len(prev_hist):] if normalized(h.get("evidence")) and normalized(h["evidence"]) not in known]
             if not fresh:
                 problems.append(f"{pid}: estaba cerrado y se reabrió sin un evento en history con evidencia nueva")
             elif prev.get("evidenceRevision") and raw.get("evidenceRevision") in (None, "", prev["evidenceRevision"]):
@@ -461,7 +484,8 @@ def date_states(it, today, window):
 
 
 SNAP_KEYS = {"severity": "severidad", "authority": "autoridad", "action": "recomendación", "blockedBy": "bloqueo",
-             "evidenceRevision": "evidencia", "closure": "criterio de cierre", "verification": "verificación", "owner": "dueño"}
+             "evidenceRevision": "evidencia", "closure": "criterio de cierre", "verification": "verificación", "owner": "dueño",
+             "responsible": "responsable", "humanDecisionStatus": "decisión humana"}
 LONG_KEYS = ("action", "closure", "verification")  # texto largo: se informa que cambió, no el valor
 
 
@@ -584,28 +608,47 @@ def record(root, finding, today):
     Devuelve (acción, id)."""
     path = root / TRIGGERS
     data = read_index(path) if path.exists() else {"schemaVersion": 2, "items": []}
-    if not str(finding.get("fingerprint", "")).strip():
-        raise DataError("un hallazgo necesita fingerprint: la identidad del evento que lo detectó")
-    if finding.get("authority") == "A1" and not str(finding.get("authorization", "")).strip():
-        raise DataError("A1 exige la autorización vigente que cubre la acción (authorization)")
-    match = next((it for it in data["items"] if it.get("fingerprint") == finding["fingerprint"]), None)
+    if not isinstance(finding, dict):
+        raise DataError("un hallazgo tiene que ser un objeto JSON")
+    fingerprint = require_text(finding.get("fingerprint"), "un hallazgo necesita fingerprint: la identidad del evento que lo detectó")
+    if "evidenceRevision" in finding:
+        finding = {**finding, "evidenceRevision": require_text(finding["evidenceRevision"], "evidenceRevision")}
+    fingerprint = fingerprint.strip()
+    match = next((it for it in data["items"] if isinstance(it.get("fingerprint"), str) and it["fingerprint"].strip() == fingerprint), None)
     if match and match.get("status", "open") != "closed":
         return "ya registrado", match["id"]
     if match:
-        if finding.get("evidenceRevision") and finding["evidenceRevision"] != match.get("evidenceRevision"):
+        old_revision = match.get("evidenceRevision")
+        old_revision = old_revision.strip() if isinstance(old_revision, str) else old_revision
+        if finding.get("evidenceRevision") and finding["evidenceRevision"] != old_revision:
+            before = json.loads(json.dumps(data))
             match["status"] = "open"
             match["evidenceRevision"] = finding["evidenceRevision"]
-            match.setdefault("history", []).append({"at": str(today), "event": "reabierto", "evidence": finding.get("evidence", finding["evidenceRevision"])})
-            validate_item(match, f"{TRIGGERS} {match['id']}", registered_decisions(Tree(root)))
+            evidence = finding.get("evidence", finding["evidenceRevision"])
+            evidence = require_text(evidence, "evidence de la reapertura")
+            match.setdefault("history", []).append({"at": str(today), "event": "reabierto", "evidence": evidence.strip()})
+            decisions = registered_decisions(Tree(root))
+            items = [validate_item(it, f"{TRIGGERS} {it.get('id')}", decisions) for it in data["items"]]
+            problems = transition_problems({it.get("id"): it for it in before["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}, items)
+            if problems:
+                raise DataError("; ".join(problems))
             data["schemaVersion"] = 2
             write_atomic(path, data)
             return "reabierto", match["id"]
         return "cerrado, misma evidencia", match["id"]
     if any(it.get("id") == finding.get("id") for it in data["items"]):
         raise DataError(f"id repetido {finding.get('id')} con otra huella: elegir otro id")
-    item = {"status": "open", "detectedAt": str(today), **finding}
+    creation_fields = {"id", "decision", "title", "fingerprint", "evidenceRevision", "evidence", "owner", "responsible",
+                       "authority", "authorization", "severity", "reviewAt", "dueAt", "paths", "action"}
+    item = {key: value for key, value in finding.items() if key in creation_fields}
+    item.update(status="open", detectedAt=str(today), fingerprint=fingerprint)
     item.setdefault("reviewAt", item.get("dueAt", str(today)))
-    validate_item(item, f"hallazgo {item.get('id')}", registered_decisions(Tree(root)))
+    decisions = registered_decisions(Tree(root))
+    validated = validate_item(item, f"hallazgo {item.get('id')}", decisions)
+    problems = transition_problems({it.get("id"): it for it in data["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}, [
+        *[validate_item(it, f"{TRIGGERS} {it.get('id')}", decisions) for it in data["items"]], validated])
+    if problems:
+        raise DataError("; ".join(problems))
     data["items"].append(item)
     data["schemaVersion"] = 2
     write_atomic(path, data)

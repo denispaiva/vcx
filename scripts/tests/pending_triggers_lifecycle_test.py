@@ -280,7 +280,7 @@ class DigestOverTime(unittest.TestCase):
         seen = self.mark([overdue], "2026-12-11")
         cases = {
             "severidad": dict(overdue, severity="alta"),
-            "autoridad": dict(overdue, authority="A1"),
+            "autoridad": dict(overdue, authority="A1", authorization="decisión vigente"),
             "recomendación": dict(overdue, action="hacer otra cosa"),
             "bloqueo": dict(overdue, status="blocked", blockedBy="otro"),
             "evidencia": dict(overdue, evidenceRevision="r2"),
@@ -350,8 +350,9 @@ class Record(unittest.TestCase):
         self.assertEqual(self.rec(self.finding(fingerprint=""))[0], 2)
         self.assertEqual(self.rec(self.finding(authority="A1"))[0], 2)  # A1 sin autorización vigente
         self.assertEqual(self.rec(self.finding(id="viejo"))[0], 2)  # id de otro pendiente
-        self.assertEqual(self.rec(self.finding(status="closed"))[0], 2)  # cerrar sin verificación
-        self.assertEqual(len(self.r.read()["items"]), 1)
+        self.assertEqual(self.rec(self.finding(status="closed"))[0], 0)  # el alta neutraliza estados del productor
+        self.assertEqual(self.r.read()["items"][-1]["status"], "open")
+        self.assertEqual(len(self.r.read()["items"]), 2)
 
     def test_partial_write_leaves_index_intact(self):
         before = self.r.index.read_bytes()
@@ -359,6 +360,141 @@ class Record(unittest.TestCase):
             pt.write_atomic(self.r.index, {"no serializable": object()})
         self.assertEqual(self.r.index.read_bytes(), before)
         self.assertEqual([p.name for p in self.r.index.parent.iterdir()], ["pending-triggers.json"])
+
+
+class Cycle4(unittest.TestCase):
+    def record(self, repo, finding, today="2026-12-12"):
+        source = repo.root / "finding.json"
+        source.write_text(json.dumps(finding), encoding="utf-8")
+        return repo.run("--record", str(source), "--today", today)
+
+    def finding(self, **over):
+        value = {
+            "id": "cycle-4",
+            "decision": "VCX-D087",
+            "title": "hallazgo del ciclo 4",
+            "fingerprint": "cycle-4:fingerprint",
+            "evidenceRevision": "r2",
+            "owner": "solera",
+            "authority": "A0",
+            "severity": "alta",
+            "reviewAt": "2026-12-20",
+        }
+        value.update(over)
+        return value
+
+    def test_n24_creation_forces_open_even_if_input_claims_closed(self):
+        repo = Repo([])
+        try:
+            code, out = self.record(repo, self.finding(status="closed", verification="no verificada"))
+            self.assertEqual(code, 0, out)
+            saved = repo.read()["items"][-1]
+            self.assertEqual(saved["status"], "open")
+            self.assertNotIn("verification", saved)
+        finally:
+            repo.close()
+
+    def test_n25_n26_n28_reject_non_text_contract_fields(self):
+        for value in (None, {}, [], False):
+            with self.subTest(field="authorization", value=value):
+                repo = Repo([])
+                try:
+                    code, _ = self.record(repo, self.finding(authority="A1", authorization=value))
+                    self.assertEqual(code, 2)
+                    self.assertEqual(repo.read()["items"], [])
+                finally:
+                    repo.close()
+            with self.subTest(field="verification", value=value):
+                with self.assertRaises(pt.DataError):
+                    pt.validate_item(item(status="closed", verification=value), "closed")
+        for value in ({}, [], False, 7):
+            with self.subTest(field="fingerprint", value=value):
+                repo = Repo([])
+                try:
+                    code, _ = self.record(repo, self.finding(fingerprint=value))
+                    self.assertEqual(code, 2)
+                    self.assertEqual(repo.read()["items"], [])
+                finally:
+                    repo.close()
+
+    def test_n27_record_rejects_transition_that_range_would_reject(self):
+        closed = item(
+            id="cycle-4",
+            fingerprint="cycle-4:fingerprint",
+            status="closed",
+            verification="verified-v1",
+            evidenceRevision="r1",
+            history=[{"at": "2026-12-10", "event": "cerrado", "evidence": "verified-v1"}],
+        )
+        repo = Repo([closed])
+        try:
+            before = repo.index.read_bytes()
+            code, out = self.record(repo, self.finding(evidence=" verified-v1 "))
+            self.assertEqual(code, 2, out)
+            self.assertEqual(repo.index.read_bytes(), before)
+        finally:
+            repo.close()
+
+    def test_n30_dates_require_the_complete_iso_value(self):
+        self.assertEqual(pt.parse_date("2027-01-18T00:00:00Z", "event"), D("2027-01-18"))
+        for value in ("2027-01-18oops", "2027-01-18T00:00:00Zoops", 20270118):
+            with self.subTest(value=value), self.assertRaises(pt.DataError):
+                pt.parse_date(value, "event")
+
+    def test_n31_reopening_normalizes_text_and_rejects_non_text_revisions(self):
+        closed = item(
+            id="cycle-4",
+            fingerprint="cycle-4:fingerprint",
+            status="closed",
+            verification="verified-v1",
+            evidenceRevision="r1",
+            history=[{"at": "2026-12-10", "event": "cerrado", "evidence": "e1"}],
+        )
+        for revision in ({}, [], False):
+            repo = Repo([closed])
+            try:
+                code, _ = self.record(repo, self.finding(evidenceRevision=revision, evidence="e2"))
+                self.assertEqual(code, 2)
+                self.assertEqual(repo.read()["items"][0]["status"], "closed")
+            finally:
+                repo.close()
+        repo = Repo([closed])
+        try:
+            code, out = self.record(repo, self.finding(evidenceRevision=" r1 ", evidence="e2"))
+            self.assertEqual(code, 0, out)
+            self.assertIn("misma evidencia", out)
+            self.assertEqual(repo.read()["items"][0]["status"], "closed")
+        finally:
+            repo.close()
+
+    def test_n29_digest_tracks_responsible_and_human_decision_status(self):
+        today = D("2026-12-12")
+        before = pt.validate_item(item(id="owner", responsible="alice"), "owner")
+        _, snap = pt.digest([before], today, 14)
+        seen = {"markedAt": str(today), "snapshot": snap}
+        after = pt.validate_item(item(id="owner", responsible="bob"), "owner")
+        lines, _ = pt.digest([after], today, 14, seen)
+        self.assertTrue(any("responsable: alice → bob" in line for line in lines), lines)
+
+        repo = Repo([])
+        try:
+            evaluations = repo.root / pt.EVALUATIONS
+            evaluations.mkdir(parents=True)
+            path = evaluations / "candidate.evaluation.json"
+            evaluation = {
+                "candidate": {"id": "candidate"},
+                "humanDecision": {"status": "deferred", "reviewAt": "2026-12-20"},
+            }
+            path.write_text(json.dumps(evaluation), encoding="utf-8")
+            initial = pt.load_items(pt.Tree(repo.root))
+            _, snap = pt.digest(initial, today, 14)
+            evaluation["humanDecision"]["status"] = "rejected"
+            path.write_text(json.dumps(evaluation), encoding="utf-8")
+            changed = pt.load_items(pt.Tree(repo.root))
+            lines, _ = pt.digest(changed, today, 14, {"markedAt": str(today), "snapshot": snap})
+            self.assertTrue(any("decisión humana: deferred → rejected" in line for line in lines), lines)
+        finally:
+            repo.close()
 
 
 class Digest(unittest.TestCase):
