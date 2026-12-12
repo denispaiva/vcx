@@ -23,6 +23,11 @@ jobs:
       - name: Fixtures locales de integridad del workspace (sin red)
         run: bash scripts/tests/health.fixtures.sh
 
+      - name: Pruebas del recordatorio y del ciclo de hallazgos (sin red)
+        run: |
+          bash scripts/tests/pending-triggers.fixtures.sh
+          python3 -I scripts/tests/pending_triggers_lifecycle_test.py
+
       - name: Pendientes disparados por el PR o con fecha cercana
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

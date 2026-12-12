@@ -73,6 +73,7 @@ Una capacidad puede tener un nombre visible además de su clave. El nombre no ca
 |---|---|---|---|
 | **Vendimia** | Nombre visible de `backlog-and-sprint-planning`, ejercida por el rol Sprint Planner: recomienda qué tarea tomar y qué comprometer en el sprint | Quien elige el modelo ni quien decide cómo validar; tampoco autoriza: decide el PO | Vigente (VCX-D071 y su ampliación) |
 | **Barenboim** | Nombre visible de `model-resolution`, ejercida por el rol AI Model Optimizer: al tomar una tarea recomienda modelo y nivel de razonamiento, y califica esa elección en la entrega | Quien elige la tarea ni quien define su validación; no es un producto ni un servicio | Vigente (VCX-D072, VCX-D073 y VCX-D076; [regla de sesión](../finops-policy.md#regla-de-sesión-de-barenboim)) |
+| **Crianza** | Nombre visible de `continuous-learning`, la capacidad transversal de aprendizaje continuo: transforma la experiencia operativa y la evolución tecnológica en mejoras verificables mediante observación, aprendizaje, exploración, recomendación y evaluación posterior de resultados | Un producto, un servicio central ni un agente permanente; tampoco aprueba modelos ni cambia reglas por sí misma | Vigente (VCX-D086; [ficha](architecture/crianza.md)); ciclo de hallazgos, VCX-D087 |
 | **Poda** | Nombre visible del optimizador de CI: determina cómo validar una revisión concreta | Una capacidad registrada con ficha completa: hoy solo tiene nombre | Vigente como nombre (VCX-D074) |
 
 ## Trabajo y seguimiento
