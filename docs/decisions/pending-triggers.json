@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "about": "Pendientes con disparador de VCX-D058. El texto, la autoridad y el criterio de descarte viven en docs/decisions/README.md; aquí solo lo que scripts/pending_triggers.py evalúa. Las evaluaciones de tooling se leen de brix/tooling/evaluations y no se copian. Al decidir un pendiente, registrar la decisión y quitar su entrada.",
+  "schemaVersion": 2,
+  "about": "Pendientes con disparador de VCX-D058. El texto, la autoridad y el criterio de descarte viven en docs/decisions/README.md; aquí solo lo que scripts/pending_triggers.py evalúa. Las evaluaciones de tooling se leen de brix/tooling/evaluations y no se copian. Desde VCX-D087 cada ítem puede llevar el ciclo de cierre: dueAt es el vencimiento original y solo se mueve con una prórroga en extensions; reviewAt es el próximo recordatorio; status open, blocked, resolved o closed; authority A0, A1 o A2. Al decidir un pendiente se registra la decisión; un cierre conserva la entrada con su verificación para deduplicar y reabrir.",
   "items": [
     {
       "id": "settings-static-review",
@@ -14,7 +14,19 @@
         "**/hooks/hooks.json",
         ".githooks/**"
       ],
-      "reviewAt": "2026-12-09"
+      "reviewAt": "2026-12-09",
+      "dueAt": "2026-12-09",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "media",
+      "action": "No bloquea el piloto de Conductor: ninguna decisión lo condiciona y Conductor guarda su configuración en la app, no en estas rutas (VCX-D088). Antes de una sesión escritora en Conductor, el Owner mira en Settings el modo de aprobación de herramientas y que no haya MCP agregados. La revisión estática sigue pendiente A2: hacerla o aplicar su criterio de descarte",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "recomendación corregida",
+          "evidence": "la condición «antes del piloto de Conductor» la había escrito Claude Code en efa91ee, sin decisión que la respalde"
+        }
+      ]
     },
     {
       "id": "spend-cache-subagents",
@@ -24,7 +36,12 @@
         "docs/exports/build_spend_view.py",
         "finops-policy.md"
       ],
-      "reviewAt": "2026-12-09"
+      "reviewAt": "2026-12-09",
+      "dueAt": "2026-12-09",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "baja",
+      "action": "Aplicar su criterio de descarte: venció sin una pregunta de medición concreta; lo confirma el Owner"
     },
     {
       "id": "spend-session-anomalies",
@@ -33,7 +50,12 @@
       "paths": [
         "docs/exports/build_spend_view.py"
       ],
-      "reviewAt": "2026-12-09"
+      "reviewAt": "2026-12-09",
+      "dueAt": "2026-12-09",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "baja",
+      "action": "Verificar si existe la vista ordenada por consumo; sin ella, descartar o fijar una fecha nueva con su disparador"
     },
     {
       "id": "ux-checklist-consumer",
@@ -44,7 +66,10 @@
         "docs/superpowers/reports/2026-11-09-ux-checklist-pilot/**",
         "brix/.agents/skills/brix-ux-review/**"
       ],
-      "reviewAt": "2027-02-09"
+      "reviewAt": "2027-02-09",
+      "dueAt": "2027-02-09",
+      "owner": "brix",
+      "authority": "A2"
     },
     {
       "id": "teyst-prod-deploy-approval",
@@ -53,14 +78,24 @@
       "paths": [
         "docs/architecture/github-topology.md"
       ],
-      "reviewAt": "2026-12-11"
+      "reviewAt": "2026-12-11",
+      "dueAt": "2026-12-11",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Verificar que no hubo deploy a prod-teyst sin autorización ni cambio de plan o visibilidad; sin ninguno, aplica su criterio de descarte"
     },
     {
       "id": "teyst-deploy-session-coordination",
       "decision": "VCX-D065",
       "title": "Coordinación de deploys de Teyst entre sesiones que las guardas no cubren",
       "paths": [],
-      "reviewAt": "2026-12-11"
+      "reviewAt": "2026-12-11",
+      "dueAt": "2026-12-11",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Revisar el historial de deploys de Teyst desde el 2026-11-11; sin un deploy cruzado o duplicado no cortado, aplica su criterio de descarte"
     },
     {
       "id": "vcx-ruleset-negative-case",
@@ -71,42 +106,77 @@
         ".betterleaks.toml",
         ".betterleaksignore"
       ],
-      "reviewAt": "2026-12-11"
+      "reviewAt": "2026-12-11",
+      "dueAt": "2026-12-11",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Sin rechazo natural registrado: autorizar una prueba controlada (PR desechable con un patrón de secreto falso que deje secrets en rojo, sin tocar main) o fijar una fecha nueva"
     },
     {
       "id": "resume-brix-extraction",
       "decision": "VCX-D077",
       "title": "Evaluar la extracción a Brix de la lógica de resume.mjs cuando una instancia distinta de Solera necesite reutilizarla",
       "paths": [],
-      "reviewAt": "2027-02-15"
+      "reviewAt": "2027-02-15",
+      "dueAt": "2027-02-15",
+      "owner": "brix",
+      "authority": "A2"
     },
     {
       "id": "codex-model-list",
       "decision": "VCX-D078",
       "title": "Listar desde Codex sus modelos y niveles de razonamiento, verificar los dos observados y proponer el modelo balanced",
       "paths": [],
-      "reviewAt": "2026-12-09"
+      "reviewAt": "2026-12-09",
+      "dueAt": "2026-12-09",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Registrar como evidencia auxiliar la caché de Codex del 11/12 (lista gpt-6.2-astra y gpt-6-luna, y candidatos balanced como gpt-6.2-sol); el Owner confirma en el selector nativo, sin costo, y decide el modelo balanced o mantiene la sustitución a frontier"
     },
     {
       "id": "label-photos-central-labels",
       "decision": "VCX-D079",
       "title": "Cargar las fotos de etiquetas sin curar por Salmanazar (central_labels) o descartar la carga",
       "paths": [],
-      "reviewAt": "2027-01-24"
+      "reviewAt": "2027-01-24",
+      "dueAt": "2027-01-24",
+      "owner": "solera",
+      "authority": "A2"
     },
     {
       "id": "independent-review-pilot",
       "decision": "VCX-D080",
       "title": "Cerrar el piloto de revisión independiente de Teyst: adoptar, extender o retirar",
       "paths": [],
-      "reviewAt": "2026-12-08"
+      "reviewAt": "2026-12-08",
+      "dueAt": "2026-12-08",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Medir con los criterios de VCX-D080 los PR elegibles, revisados y los hallazgos materiales aceptados (lectura, A0) y presentar adoptar, extender o retirar"
     },
     {
       "id": "teyst-root-advisories",
       "decision": "VCX-D081",
       "title": "Resolver los avisos altos de grpc-js y decode-uri-component en Teyst (solera-teyst#366)",
       "paths": [],
-      "reviewAt": "2026-12-10"
+      "reviewAt": "2026-12-10",
+      "dueAt": "2026-12-10",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "baja",
+      "action": "Confirmar el descarte not_used de 55 y 56, cerrar solera-teyst#366 y registrar el cierre en VCX-D081",
+      "status": "resolved",
+      "closure": "alertas 52 y 67 corregidas el 2026-12-04; 55 y 56 descartadas como not_used; falta la confirmación del Owner y cerrar solera-teyst#366",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "resuelto",
+          "evidence": "Dependabot de solera-teyst: 52 y 67 fixed, 55 y 56 dismissed not_used"
+        }
+      ]
     },
     {
       "id": "infisical-secrets-manager",
@@ -115,42 +185,134 @@
       "paths": [
         "docs/architecture/security-controls-inventory.md"
       ],
-      "reviewAt": "2027-03-01"
+      "reviewAt": "2027-03-01",
+      "dueAt": "2027-03-01",
+      "owner": "vcx",
+      "authority": "A2"
     },
     {
       "id": "teyst-label-web-search-validation",
       "decision": "VCX-D084",
       "title": "Validar con el PO la búsqueda web de etiquetas de Teyst en un entorno real, con tope de US$1, o descartarla",
       "paths": [],
-      "reviewAt": "2026-12-16"
+      "reviewAt": "2026-12-16",
+      "dueAt": "2026-12-16",
+      "owner": "solera",
+      "authority": "A2"
     },
     {
       "id": "pqc-provider-algorithms",
       "decision": "VCX-D085",
       "title": "Revisar la criptografía poscuántica de Solera: algoritmos de los proveedores e inventario anual",
       "paths": [],
-      "reviewAt": "2027-12-04"
+      "reviewAt": "2027-12-04",
+      "dueAt": "2027-12-04",
+      "owner": "solera",
+      "authority": "A2"
     },
     {
       "id": "teyst-train-approval-delay",
       "decision": "VCX-D058",
       "title": "Evaluar si la espera de aprobación de trenes de Teyst justifica un piloto de revisión de pago",
       "paths": [],
-      "reviewAt": "2026-12-31"
+      "reviewAt": "2026-12-31",
+      "dueAt": "2026-12-31",
+      "owner": "solera",
+      "authority": "A2"
     },
     {
       "id": "teyst-train-rule-review",
       "decision": "VCX-D058",
       "title": "Medir las dos primeras semanas de trenes de Teyst y reconsiderar la regla si el promedio alcanza o supera 10,8 minutos de Cloud Build por PR mergeado",
       "paths": [],
-      "reviewAt": "2026-12-18"
+      "reviewAt": "2026-12-18",
+      "dueAt": "2026-12-18",
+      "owner": "solera",
+      "authority": "A2"
     },
     {
       "id": "tintum-bot-token-rotation",
       "decision": "VCX-D058",
       "title": "Rotación del token de la cuenta de máquina tintum-bot antes de su vencimiento",
       "paths": [],
-      "reviewAt": "2027-02-20"
+      "reviewAt": "2027-02-20",
+      "dueAt": "2027-02-20",
+      "owner": "solera",
+      "authority": "A2"
+    },
+    {
+      "status": "open",
+      "detectedAt": "2026-12-11",
+      "id": "barenboim-policy-source",
+      "decision": "VCX-D087",
+      "title": "La política de clases de Barenboim se lee de una caché vencida: la cuenta activa de gh no accede al precursor archivado",
+      "fingerprint": "barenboim:policy-source:404:tintum-bot",
+      "evidenceRevision": "2026-12-11",
+      "origin": "Crianza, fase 0",
+      "owner": "brix",
+      "severity": "media",
+      "authority": "A2",
+      "reviewAt": "2026-12-18",
+      "action": "Decidir entre portar la política de clases a Brix (dueño según VCX-D076), dar lectura del precursor a la cuenta de máquina o aceptar la caché con el piso balanced que agrega solera#138",
+      "closure": "resume lee una política vigente o la decisión del Owner acepta la caché"
+    },
+    {
+      "status": "resolved",
+      "detectedAt": "2026-12-11",
+      "id": "model-watch-false-positive",
+      "decision": "VCX-D087",
+      "title": "model-watch tomaba la ausencia de un modelo vigente como cambio de formato (corrida del 2026-12-08)",
+      "fingerprint": "model-watch:openai:sin-modelos-vigilados",
+      "evidenceRevision": "run-47962168538",
+      "origin": "Crianza, fase 0",
+      "owner": "solera",
+      "severity": "media",
+      "authority": "A2",
+      "reviewAt": "2026-12-15",
+      "action": "Integrar solera#139 y verificar que la corrida programada del lunes 2026-12-14 termine en verde",
+      "closure": "corrida programada en verde después de integrar solera#139",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "resuelto",
+          "evidence": "solera#139 (66b1fdf): salud de fuente sin depender de los modelos vigilados"
+        }
+      ]
+    },
+    {
+      "status": "open",
+      "detectedAt": "2026-12-11",
+      "id": "conductor-new-agents",
+      "decision": "VCX-D087",
+      "title": "Conductor trae agentes fuera del catálogo y de la política de Barenboim (opencode 2.4.6, antigravity 1.5.22)",
+      "fingerprint": "observe:conductor:agents:opencode-2.4.6:antigravity-1.5.22",
+      "evidenceRevision": "2026-12-11",
+      "origin": "Crianza, fase 2A (observe.mjs)",
+      "owner": "vcx",
+      "severity": "baja",
+      "authority": "A2",
+      "reviewAt": "2026-12-18",
+      "action": "Para el piloto, decidido: no se activan (VCX-D088). Queda decidir si opencode y antigravity entran al catálogo y a la política de Barenboim o se registran solo como observados",
+      "closure": "decisión registrada: dentro o fuera del alcance de Barenboim y del piloto",
+      "history": [
+        {
+          "at": "2026-12-11",
+          "event": "decisión parcial del Owner",
+          "evidence": "VCX-D088: fuera del alcance del piloto L1"
+        }
+      ]
+    },
+    {
+      "id": "conductor-l1-pilot",
+      "decision": "VCX-D088",
+      "title": "Evaluar el piloto L1 de Conductor con sus indicadores y decidir continuar, preparar L2 o retirarlo",
+      "paths": [],
+      "reviewAt": "2026-12-28",
+      "dueAt": "2026-12-28",
+      "owner": "vcx",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Contar las tareas del piloto con los denominadores de docs/architecture/crianza.md; con menos de 10 tareas, informar «sin datos suficientes» y decidir extender o retirar, sin promover"
     }
   ]
 }
