@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import subprocess
+import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -59,20 +61,41 @@ class GeneratorContractTest(unittest.TestCase):
 
         self.assertEqual([], generator.derive_static_attention(item))
 
-    def test_markdown_links_allow_only_https_and_repository_relative_targets(self):
+    def test_evidence_links_are_structured_and_cannot_escape_the_repository(self):
         generator = load_generator()
-        cases = [
-            ("[informe](../reports/evidence.md)", "[informe](../reports/evidence.md)"),
-            ("[fuente](https://example.com/source)", "[fuente](https://example.com/source)"),
-            ("[atajo](#seccion)", "[atajo](#seccion)"),
-            ("[ejecutar](javascript:alert)", "ejecutar"),
-            ("[contenido](data:text/plain,secret)", "contenido"),
-            ("[inseguro](http://example.com)", "inseguro"),
-        ]
+        source = (
+            "[informe](../reports/evidence.md) "
+            "[fuente](https://example.com/source) "
+            "[ejecutar](javascript:location='https://example.com' ) "
+            "[contenido](data:text/plain,secret) "
+            "[escape](../../../outside.md)"
+        )
 
-        for source, expected in cases:
-            with self.subTest(source=source):
-                self.assertEqual(expected, generator.sanitize_markdown_links(source))
+        self.assertEqual(
+            [
+                {"label": "informe", "href": "../reports/evidence.md", "external": False},
+                {"label": "fuente", "href": "https://example.com/source", "external": True},
+            ],
+            generator.extract_evidence_links(source, ROOT, ROOT / "docs/architecture", ROOT / "docs/exports"),
+        )
+
+    def test_dirty_view_inputs_cannot_claim_a_committed_revision(self):
+        generator = load_generator()
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            view = repo / "view.py"
+            template = repo / "view.html"
+            view.write_text("print('clean')\n")
+            template.write_text("clean\n")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "view.py", "view.html"], cwd=repo, check=True)
+            subprocess.run(["git", "commit", "-qm", "fixture"], cwd=repo, check=True)
+            template.write_text("dirty\n")
+
+            with self.assertRaisesRegex(SystemExit, "constructor tiene cambios sin commit"):
+                generator.require_clean_revision(repo, [view, template], "El constructor tiene cambios sin commit.")
 
     def test_image_intake_is_a_candidate_without_inferred_use_or_admission(self):
         item = next(item for item in generated_data()["items"] if item["id"] == "brix-image-intake")

@@ -107,6 +107,7 @@ mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1p
 .summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:4px 0 8px}
 .metric{font:inherit;text-align:left;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer}
 .metric:hover:not(:disabled){border-color:var(--accent)}
+.metric[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .metric:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .metric:disabled{cursor:default;color:var(--muted)}
 .metric b{display:block;font-size:22px;line-height:1.1;margin-bottom:3px}
@@ -115,6 +116,8 @@ mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1p
 .attention-reasons{display:flex;flex-wrap:wrap;gap:5px}
 .attention-help{color:var(--muted);font-size:13px;margin:8px 0 0}
 .evidence-link{color:var(--accent);text-underline-offset:2px}
+.evidence{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px}
+.evidence b{display:block;margin-bottom:4px}.evidence ul{margin:0;padding-left:18px}
 @media (max-width:420px){.summary{grid-template-columns:1fr 1fr}.metric{padding:10px}.views{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:8px}}
 </style>
 </head>
@@ -134,6 +137,7 @@ mark{background:var(--mark);color:var(--mark-ink);border-radius:3px;padding:0 1p
   <div class="filters" aria-label="Filtros">
     <div class="bar" id="prodbar"><span class="lbl">Consumidor</span></div>
     <div class="bar" id="statebar"><span class="lbl">Asignación</span></div>
+    <div class="bar" id="admitbar"><span class="lbl">Admisión</span></div>
     <div class="bar" id="revbar"><span class="lbl">Vigencia</span></div>
     <div class="bar" id="ownbar"><span class="lbl">Procedencia</span></div>
   </div>
@@ -162,11 +166,12 @@ const PRODUCTS = ["Blends","Brix","Cellar"];
 const HOMES = ["Brix","Blends","Cellar"];
 const cls = s => s.split(" ")[0];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const md = s => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) =>
-  `<a class="evidence-link" href="${href}"${href.startsWith("https://") ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`
-).replace(/`([^`]+)`/g, "<code>$1</code>");
+const md = s => esc(s).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`([^`]+)`/g, "<code>$1</code>");
+const evidenceHtml = links => links && links.length ? `<div class="evidence"><b>Evidencia</b><ul>${links.map(link =>
+  `<li><a class="evidence-link" href="${esc(link.href)}"${link.external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(link.label)}</a></li>`
+).join("")}</ul></div>` : "";
 const rank = s => STATES.indexOf(s);
-let prod = null, state = null, review = null, own = false, tokens = [];
+let prod = null, state = null, admission = null, review = null, own = false, tokens = [];
 const DECISION = {approved: "Aprobada", approved_with_exception: "Aprobada con excepción", deferred: "Diferida",
   rejected: "Rechazada", decision_pending: "Decisión pendiente"};
 const ADMITS = ["approved", "approved_with_exception"];
@@ -179,21 +184,19 @@ const ATTENTION = [
   ["due", "Próxima revisión", "Revisión prevista dentro de 30 días"],
   ["unevaluated", "Sin evaluación", "Herramienta sin evaluación registrada"]
 ];
-const REVIEWS = [["rechazada", "Rechazada"], ["vencida", "Vencida"], ["pronto", "Vence en 30 días"], ["vigente", "Vigente"],
-  ["pendiente", "Decisión pendiente"], ["sin", "Sin evaluación"]];
-let view = "decisions";
+const ADMISSIONS = [["approved", "Aprobada"], ["approved_with_exception", "Aprobada con excepción"],
+  ["decision_pending", "Decisión pendiente"], ["deferred", "Diferida"], ["rejected", "Rechazada"], ["unevaluated", "Sin evaluación"]];
+const REVIEWS = [["vencida", "Vencida"], ["pronto", "Vence en 30 días"], ["vigente", "Vigente"], ["sin_fecha", "Sin fecha"]];
+let view = "decisions", attentionFocus = null;
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const fmt = d => d ? d.split("-").reverse().join("-") : "—";
 function reviewOf(it){
   if (it.kind.startsWith("Capacidad") || it.eval === undefined) return null;
-  if (it.uses.every(u => u.state === "Rechazado"))
-    return {key: "rechazada", label: it.eval ? `Rechazada · puntaje ${it.eval.score}` : "Rechazada"};
-  if (it.eval === null) return {key: "sin", label: "Sin evaluación"};
-  if (it.eval.status === "decision_pending") return {key: "pendiente", label: "Decisión pendiente"};
+  if (it.eval === null || it.eval.status === "rejected" || it.uses.every(u => u.state === "Rechazado")) return null;
   // La revisión vence en la fecha más temprana entre la decidida (reviewAt) y la del motor (expiresAt);
   // la admisión, solo con expiresAt (VCX-D035).
   const due = [it.eval.reviewAt, it.eval.expiresAt].filter(Boolean).sort()[0];
-  if (!due) return {key: "sin", label: "Sin fecha de revisión"};
+  if (!due) return {key: "sin_fecha", label: "Sin fecha de revisión"};
   const until = d => Math.round((new Date(d + "T00:00:00") - today) / 864e5);
   const days = until(due);
   if (it.eval.expiresAt && until(it.eval.expiresAt) < 0 && ADMITS.includes(it.eval.status))
@@ -202,13 +205,19 @@ function reviewOf(it){
   if (days <= 30) return {key: "pronto", label: `Revisar antes del ${fmt(due)} · ${days === 0 ? "hoy" : `en ${days} ${days === 1 ? "día" : "días"}`}`};
   return {key: "vigente", label: `Vigente · revisar el ${fmt(due)}`};
 }
+function admissionOf(it){
+  if (it.kind.startsWith("Capacidad") || it.eval === undefined) return null;
+  if (it.uses.every(u => u.state === "Rechazado")) return {key: "rejected", label: "Rechazada"};
+  if (it.eval === null) return {key: "unevaluated", label: "Sin evaluación"};
+  return {key: it.eval.status, label: DECISION[it.eval.status] || it.eval.status};
+}
 DATA.items.forEach(it => {
   it.review = reviewOf(it);
+  it.admission = admissionOf(it);
   const attention = new Set(it.attention || []);
-  if (it.review && it.review.key === "pendiente") attention.add("decision");
+  if (it.admission && ["decision_pending", "deferred"].includes(it.admission.key)) attention.add("decision");
   if (it.review && it.review.key === "vencida") attention.add("expired");
   if (it.review && it.review.key === "pronto") attention.add("due");
-  if (it.review && it.review.key === "sin" && !it.uses.every(u => u.state === "Rechazado")) attention.add("unevaluated");
   it.attention = [...attention];
 });
 const fold = c => (c.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase() || c)[0];
@@ -217,7 +226,7 @@ const plain = s => String(s).replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/`/
 const useText = u => plain([u.product, u.phase, u.need, u.cap, u.tool, u.state, u.note].join(" "));
 DATA.items.forEach(it => {
   it.self = norm(plain([it.name, it.id, it.kind, it.role || "", it.home, it.source, it.note, it.origin, it.own ? "powered by VCX" : "", it.review ? it.review.label : "",
-    it.eval ? DECISION[it.eval.status] || it.eval.status : ""].join(" ")));
+    it.admission ? it.admission.label : ""].join(" ")));
   it.uses.forEach(u => u.idx = norm(useText(u)));
   it.idx = it.self + " " + it.uses.map(u => u.idx).join(" ");
 });
@@ -255,9 +264,9 @@ document.getElementById("meta").innerHTML =
       `el vencimiento se calcula con la fecha en que se abre la vista y una aprobación vencida no cuenta como admisión.`
     : `Sin datos de evaluación: ni <code>brix/tooling/evaluations/</code> ni el precursor estaban disponibles al generar.`);
 
-const visible = it => hits(it.idx) && (!own || it.own) && (!review || (it.review && it.review.key === review)) && it.uses.some(u => (!prod || u.product === prod) && (!state || u.state === state));
+const visible = it => hits(it.idx) && (!own || it.own) && (!admission || (it.admission && it.admission.key === admission)) && (!review || (it.review && it.review.key === review)) && it.uses.some(u => (!prod || u.product === prod) && (!state || u.state === state));
 const consumers = it => [...new Set(it.uses.map(u => u.product))];
-const visibleLoose = u => !own && !review && hits(u.idx) && (!prod || u.product === prod) && (!state || u.state === state);
+const visibleLoose = u => !own && !admission && !review && hits(u.idx) && (!prod || u.product === prod) && (!state || u.state === state);
 const attentionMeta = Object.fromEntries(ATTENTION.map(x => [x[0], x]));
 const primaryAttention = it => ATTENTION.find(([key]) => it.attention.includes(key))?.[0];
 
@@ -268,16 +277,20 @@ function chip(bar, label, pressed, onClick, dotCls){
   b.onclick = onClick; bar.appendChild(b);
 }
 function bars(){
-  const pb = document.getElementById("prodbar"), sb = document.getElementById("statebar"), rb = document.getElementById("revbar"), ob = document.getElementById("ownbar");
-  [pb, sb, rb, ob].forEach(b => b.querySelectorAll("button").forEach(x => x.remove()));
+  const pb = document.getElementById("prodbar"), sb = document.getElementById("statebar"), ab = document.getElementById("admitbar"), rb = document.getElementById("revbar"), ob = document.getElementById("ownbar");
+  [pb, sb, ab, rb, ob].forEach(b => b.querySelectorAll("button").forEach(x => x.remove()));
   chip(pb, "Todos", !prod, () => { prod = null; render(); });
   PRODUCTS.forEach(p => chip(pb, p, prod === p, () => { prod = prod === p ? null : p; render(); }));
   STATES.forEach(s => chip(sb, s, state === s, () => { state = state === s ? null : s; render(); }, cls(s)));
+  ADMISSIONS.forEach(([k, l]) => {
+    const n = DATA.items.filter(it => it.admission && it.admission.key === k).length;
+    if (n) chip(ab, `${l} · ${n}`, admission === k, () => { admission = admission === k ? null : k; render(); });
+  });
   REVIEWS.forEach(([k, l]) => {
     const n = DATA.items.filter(it => it.review && it.review.key === k).length;
     if (n) chip(rb, `${l} · ${n}`, review === k, () => { review = review === k ? null : k; render(); });
   });
-  rb.style.display = DATA.vcxEvalsRev || DATA.evalsRev ? "" : "none";
+  [ab, rb].forEach(bar => bar.style.display = DATA.vcxEvalsRev || DATA.evalsRev ? "" : "none");
   const nOwn = DATA.items.filter(it => it.own).length;
   if (nOwn) chip(ob, `powered by VCX · ${nOwn}`, own, () => { own = !own; render(); });
   ob.style.display = nOwn ? "" : "none";
@@ -306,7 +319,7 @@ function open(it){
       ["Fuente", (SOURCE[it.eval.source] || esc(it.eval.source || "—")) + (it.eval.shadows ? " · prevalece sobre el registro del precursor" : "")]
     ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("") : `<div><span>Revisión</span><span class="rev r-sin">Sin evaluación registrada</span></div>`}</div>` : "");
   const body = PRODUCTS.filter(p => it.uses.some(u => u.product === p)).map(p =>
-    `<h4>Consumido por ${esc(p)}</h4>` + it.uses.filter(u => u.product === p).map(u => useHtml(u, it)).join("")).join("");
+    `<h4>Consumido por ${esc(p)}</h4>` + it.uses.filter(u => u.product === p).map(u => useHtml(u, it)).join("")).join("") + evidenceHtml(it.evidence);
   document.getElementById("dlg-body").innerHTML = body;
   ["dlg-title", "dlg-sub", "dlg-body"].forEach(id => highlight(document.getElementById(id)));
   document.getElementById("dlg").showModal();
@@ -350,7 +363,7 @@ function swaps(){
     flow.insertAdjacentHTML("beforeend", `<span class="arrow" aria-label="reemplazada por">→</span>`);
     flow.append(tile(byId(r.new)));
     pair.append(flow);
-    pair.insertAdjacentHTML("beforeend", `<div class="why"><b>Capacidad <code>${esc(r.cap)}</code></b> · ${esc(r.date)}<br>Motivo: ${md(r.reason)}<br>Estado del reemplazo: ${md(r.status)}</div>`);
+    pair.insertAdjacentHTML("beforeend", `<div class="why"><b>Capacidad <code>${esc(r.cap)}</code></b> · ${esc(r.date)}<br>Motivo: ${md(r.reason)}<br>Estado del reemplazo: ${md(r.status)}${evidenceHtml(r.evidence)}</div>`);
     highlight(pair.querySelector(".why"));
     wrap.append(pair);
   });
@@ -411,18 +424,21 @@ function renderDecisions(){
   summary.innerHTML = ""; host.innerHTML = "";
   const seen = new Set();
   ATTENTION.forEach(([key, label, help]) => {
-    const items = DATA.items.filter(it => visible(it) && primaryAttention(it) === key).sort((a, b) => a.name.localeCompare(b.name));
-    const loose = key === "coverage" ? DATA.loose.filter(u => u.state === "Brecha" && visibleLoose(u)) : [];
+    const matches = DATA.items.filter(it => visible(it) && it.attention.includes(key)).sort((a, b) => a.name.localeCompare(b.name));
+    const items = attentionFocus === key ? matches : attentionFocus ? [] : matches.filter(it => primaryAttention(it) === key);
+    const loose = key === "coverage" && (!attentionFocus || attentionFocus === key) ? DATA.loose.filter(u => u.state === "Brecha" && visibleLoose(u)) : [];
     items.forEach(it => seen.add(it.id));
     loose.forEach((_, i) => seen.add(`loose:${i}`));
     const metric = document.createElement("button");
-    metric.className = "metric"; metric.disabled = items.length + loose.length === 0;
-    metric.innerHTML = `<b>${items.length + loose.length}</b><span>${esc(label)}</span>`;
-    metric.onclick = () => document.getElementById(`attention-${key}`)?.scrollIntoView({behavior: "smooth", block: "start"});
+    metric.className = "metric"; metric.disabled = matches.length + loose.length === 0;
+    metric.setAttribute("aria-pressed", attentionFocus === key);
+    metric.innerHTML = `<b>${matches.length + loose.length}</b><span>${esc(label)}</span>`;
+    metric.onclick = () => { attentionFocus = attentionFocus === key ? null : key; render(); };
     summary.append(metric);
     if (!items.length && !loose.length) return;
     const sec = document.createElement("section"); sec.className = "home"; sec.id = `attention-${key}`;
-    sec.innerHTML = `<div class="hhead"><h2>${esc(label)}</h2><p>${esc(help)}</p></div>`;
+    const scope = attentionFocus === key ? `${matches.length + loose.length} con este motivo` : `${items.length + loose.length} prioritarios · ${matches.length + loose.length} con este motivo`;
+    sec.innerHTML = `<div class="hhead"><h2>${esc(label)}</h2><p>${esc(help)} · ${esc(scope)}</p></div>`;
     if (items.length) {
       const grid = document.createElement("div"); grid.className = "tiles";
       items.forEach(it => grid.appendChild(tile(it, key))); sec.append(grid);
@@ -431,7 +447,7 @@ function renderDecisions(){
     host.append(sec);
   });
   if (!host.children.length) host.innerHTML = `<p class="empty">No hay señales de atención con estos filtros. Esto no demuestra cobertura ni vigencia fuera de los datos de la instantánea.</p>`;
-  else host.insertAdjacentHTML("afterbegin", `<p class="attention-help">Cada elemento aparece bajo su motivo prioritario y conserva los demás motivos en la tarjeta. Los indicadores no duplican elementos.</p>`);
+  else host.insertAdjacentHTML("afterbegin", `<p class="attention-help">Cada elemento aparece bajo su motivo prioritario y conserva los demás motivos en la tarjeta. Los indicadores cuentan todos los elementos con cada motivo; elegí uno para aislarlos.</p>`);
   document.getElementById("qinfo").textContent = tokens.length
     ? `${seen.size} ${seen.size === 1 ? "resultado" : "resultados"} únicos · Esc para limpiar`
     : "Atajo: tecla / · sin distinguir tildes ni mayúsculas";

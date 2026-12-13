@@ -14,40 +14,78 @@ dos carpetas, la vista se genera igual y avisa que no tiene datos de evaluación
 
 Uso, desde la raíz de vcx: python3 -I docs/exports/build_tooling_matrix_view.py
 """
-import json, re, subprocess, sys
+import json, os, re, subprocess, sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 
 MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
-def is_safe_link_target(target):
-    """Acepta HTTPS o una ruta relativa; rechaza esquemas ejecutables y absolutos."""
-    if not target or any(ord(char) < 32 for char in target):
-        return False
+def require_clean_revision(root, paths, message):
+    """Impide atribuir una revisión commiteada a entradas locales modificadas."""
+    dirty = subprocess.run(
+        ["git", "-C", str(root), "status", "--porcelain", "--", *(str(path) for path in paths)],
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if dirty:
+        raise SystemExit(message)
+
+
+def normalize_evidence_target(target, root, source_dir, output_dir):
+    """Devuelve un destino HTTPS o una ruta confinada al repositorio."""
+    if not target or any(char.isspace() or ord(char) < 32 for char in target):
+        return None
     parsed = urlsplit(target)
     if parsed.scheme:
-        return parsed.scheme.lower() == "https" and bool(parsed.netloc)
-    return not parsed.netloc and not target.startswith(("/", "\\"))
+        if parsed.scheme.lower() == "https" and parsed.netloc:
+            return target
+        return None
+    if parsed.netloc or target.startswith(("/", "\\")) or not parsed.path:
+        return None
+    candidate = (source_dir / unquote(parsed.path)).resolve()
+    try:
+        candidate.relative_to(root.resolve())
+    except ValueError:
+        return None
+    relative = Path(os.path.relpath(candidate, output_dir.resolve())).as_posix()
+    href = quote(relative, safe="/@:~!$&'()*+,;=-._")
+    if parsed.query:
+        href += "?" + parsed.query
+    if parsed.fragment:
+        href += "#" + parsed.fragment
+    return href
 
 
-def sanitize_markdown_links(value):
-    """Conserva el enlace Markdown solo cuando su destino está permitido."""
-    return MARKDOWN_LINK.sub(
-        lambda match: match.group(0) if is_safe_link_target(match.group(2)) else match.group(1),
-        value,
-    )
+def extract_evidence_links(value, root, source_dir, output_dir):
+    """Extrae enlaces seguros como datos estructurados; la vista no reparsea destinos."""
+    links = []
+    for match in MARKDOWN_LINK.finditer(value):
+        href = normalize_evidence_target(match.group(2), root, source_dir, output_dir)
+        if href:
+            links.append({"label": match.group(1), "href": href, "external": href.startswith("https://")})
+    return links
 
 
-def sanitize_link_data(value):
+def collect_evidence_links(value, root, source_dir, output_dir):
+    links = []
     if isinstance(value, str):
-        return sanitize_markdown_links(value)
-    if isinstance(value, list):
-        return [sanitize_link_data(item) for item in value]
-    if isinstance(value, dict):
-        return {key: sanitize_link_data(item) for key, item in value.items()}
-    return value
+        links.extend(extract_evidence_links(value, root, source_dir, output_dir))
+    elif isinstance(value, list):
+        for item in value:
+            links.extend(collect_evidence_links(item, root, source_dir, output_dir))
+    elif isinstance(value, dict):
+        for item in value.values():
+            links.extend(collect_evidence_links(item, root, source_dir, output_dir))
+    unique = []
+    seen = set()
+    for link in links:
+        identity = (link["label"], link["href"])
+        if identity not in seen:
+            seen.add(identity)
+            unique.append(link)
+    return unique
 
 
 def derive_static_attention(item):
@@ -79,10 +117,9 @@ def main():
 
     rev = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%h %ad", "--date=short", "--", str(src)],
                          capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", str(src)],
-                           capture_output=True, text=True).stdout.strip()
-    if dirty:
-        sys.exit("La matriz tiene cambios sin commit; la vista debe citar una revisión identificable.")
+    require_clean_revision(root, [src], "La matriz tiene cambios sin commit; la vista debe citar una revisión identificable.")
+    require_clean_revision(root, [Path(__file__).resolve(), template],
+                           "El constructor tiene cambios sin commit; la vista debe citar una revisión identificable.")
     view_rev = subprocess.run(
         ["git", "-C", str(root), "log", "-1", "--format=%h %ad", "--date=short", "--", str(Path(__file__).resolve()), str(template)],
         capture_output=True,
@@ -200,10 +237,13 @@ def main():
 
     for it in items.values():
         it["attention"] = derive_static_attention(it)
+        it["evidence"] = collect_evidence_links(it, root, src.parent, out.parent)
+    for replacement in replacements:
+        replacement["evidence"] = collect_evidence_links(replacement, root, src.parent, out.parent)
 
     payload = dict(items=list(items.values()), loose=loose, replacements=replacements, rev=rev,
                    viewRev=view_rev, evalsRev=evals_revs.get("precursor"), vcxEvalsRev=evals_revs.get("vcx"))
-    data = json.dumps(sanitize_link_data(payload), ensure_ascii=False)
+    data = json.dumps(payload, ensure_ascii=False)
     tpl = template.read_text()
     out.write_text(tpl.replace("/*DATA*/null", data))
     print(f"{len(items)} elementos, {len(loose)} necesidades sin elemento → {out} (fuente {rev}; evaluaciones "
