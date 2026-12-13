@@ -271,6 +271,27 @@ def validate_item(it, where, decisions=None):
     }
 
 
+def validate_index(raw_items, decisions, label=TRIGGERS):
+    """Valida el índice completo con la misma normalización para lectura y escritura."""
+    items, seen, prints = [], set(), {}
+    for n, it in enumerate(raw_items):
+        where = f"{label} items[{n}]"
+        if not isinstance(it, dict):
+            raise DataError(f"{where}: se espera un objeto")
+        item = validate_item(it, where, decisions)
+        if it["id"] in seen:
+            raise DataError(f"{where}: id repetido {it['id']}")
+        seen.add(it["id"])
+        fp = it.get("fingerprint")
+        if fp and item["status"] != "closed":
+            normalized = fp.strip()
+            if normalized in prints:
+                raise DataError(f"{where}: huella repetida con {prints[normalized]}: el mismo evento ya está registrado")
+            prints[normalized] = it["id"]
+        items.append(item)
+    return items
+
+
 def load_items(tree):
     """Pendientes de un extremo (árbol de trabajo o commit), validados con el registro
     de decisiones del mismo extremo, más las fechas de las evaluaciones de tooling."""
@@ -279,21 +300,7 @@ def load_items(tree):
     text = tree.read(TRIGGERS)
     if text is not None:
         data = parse_index(text)
-        seen, prints = set(), {}
-        for n, it in enumerate(data["items"]):
-            where = f"{TRIGGERS} items[{n}]"
-            if not isinstance(it, dict):
-                raise DataError(f"{where}: se espera un objeto")
-            item = validate_item(it, where, decisions)
-            if it["id"] in seen:
-                raise DataError(f"{where}: id repetido {it['id']}")
-            seen.add(it["id"])
-            fp = it.get("fingerprint")
-            if fp and item["status"] != "closed":
-                if fp in prints:
-                    raise DataError(f"{where}: huella repetida con {prints[fp]}: el mismo evento ya está registrado")
-                prints[fp] = it["id"]
-            items.append(item)
+        items.extend(validate_index(data["items"], decisions))
     for name in tree.names(EVALUATIONS):
         if not name.endswith(".evaluation.json"):
             continue
@@ -407,9 +414,11 @@ def transition_problems(before, items):
             known = {normalized(prev[k]) for k in ("evidenceRevision", "verification") if normalized(prev.get(k))}
             known |= {normalized(h.get("evidence")) for h in prev_hist if isinstance(h, dict) and normalized(h.get("evidence"))}
             fresh = [h for h in hist[len(prev_hist):] if normalized(h.get("evidence")) and normalized(h["evidence"]) not in known]
+            prev_revision = normalized(prev.get("evidenceRevision"))
+            next_revision = normalized(raw.get("evidenceRevision"))
             if not fresh:
                 problems.append(f"{pid}: estaba cerrado y se reabrió sin un evento en history con evidencia nueva")
-            elif prev.get("evidenceRevision") and raw.get("evidenceRevision") in (None, "", prev["evidenceRevision"]):
+            elif prev_revision and next_revision in (None, prev_revision):
                 problems.append(f"{pid}: estaba cerrado con evidenceRevision {prev['evidenceRevision']} y se reabrió sin una revisión de evidencia nueva")
         if exts[: len(prev_exts)] != prev_exts:
             problems.append(f"{pid}: se reescribió una prórroga anterior; las prórrogas se agregan, no se editan")
@@ -483,10 +492,15 @@ def date_states(it, today, window):
     return [[label, str(d), date_state(d, today, window)[0]] for label, d in it["dates"]]
 
 
-SNAP_KEYS = {"severity": "severidad", "authority": "autoridad", "action": "recomendación", "blockedBy": "bloqueo",
+SNAP_KEYS = {"title": "título", "decision": "decisión", "origin": "origen", "authorization": "autorización", "paths": "rutas",
+             "severity": "severidad", "authority": "autoridad", "action": "recomendación", "blockedBy": "bloqueo",
              "evidenceRevision": "evidencia", "closure": "criterio de cierre", "verification": "verificación", "owner": "dueño",
              "responsible": "responsable", "humanDecisionStatus": "decisión humana"}
-LONG_KEYS = ("action", "closure", "verification")  # texto largo: se informa que cambió, no el valor
+LONG_CHANGES = {
+    "title": "título actualizado", "decision": "decisión actualizada", "origin": "origen actualizado",
+    "authorization": "autorización actualizada", "paths": "rutas actualizadas", "action": "recomendación actualizada",
+    "closure": "criterio de cierre actualizado", "verification": "verificación actualizada",
+}  # texto largo: se informa que cambió, no el valor
 
 
 def snapshot(items, today, window):
@@ -499,7 +513,7 @@ def snapshot(items, today, window):
             for it in items}
 
 
-def news(prev, cur, it):
+def news(prev, cur, it, legacy=False):
     """Lo que cambió para el Owner entre la marca (`prev`) y ahora (`cur`); [] si nada.
     Estar activo y tener novedades son condiciones distintas: un cierre verificado es
     novedad aunque el ítem ya no esté activo (revisión de Codex del 2026-12-12, N14),
@@ -515,9 +529,11 @@ def news(prev, cur, it):
         else:
             out.append(f"estado: {STATUS_TEXT.get(old, old)} → {STATUS_TEXT[status]}")
     for key, label in SNAP_KEYS.items():
+        if legacy and key not in prev:
+            continue
         if prev.get(key) == cur.get(key) or (key == "verification" and status == "closed" and old != "closed"):
             continue
-        out.append(f"{label} actualizada" if key in LONG_KEYS else f"{label}: {prev.get(key) or '—'} → {cur.get(key) or '—'}")
+        out.append(LONG_CHANGES[key] if key in LONG_CHANGES else f"{label}: {prev.get(key) or '—'} → {cur.get(key) or '—'}")
     old_dates = {d[0]: d[1:] for d in prev.get("dates") or [] if isinstance(d, list) and len(d) == 3}
     exts = it["raw"].get("extensions") or []
     for label, when, state in cur["dates"]:
@@ -546,9 +562,12 @@ def digest(items, today, window, seen=None):
         seen = None  # una marca ilegible muestra el resumen completo, no silencio
     since = seen.get("markedAt", "la última revisión") if seen else None
     before = seen["snapshot"] if seen else {}
-    changes = {it["id"]: news(before.get(it["id"]), snap[it["id"]], it) for it in items} if seen else {}
+    legacy = bool(seen and any(isinstance(old, dict) and ("title" not in old or "decision" not in old) for old in before.values()))
+    changes = {it["id"]: news(before.get(it["id"]), snap[it["id"]], it, legacy) for it in items} if seen else {}
     gone = sorted(set(before) - set(snap))
     if seen and not gone and not any(changes.values()):
+        if legacy:
+            return ["Crianza: la marca anterior usa un esquema previo; se omitieron diferencias de campos que esa marca no registraba."], snap
         return [f"Crianza: sin novedades desde {since}."], snap
 
     live = [it for it in items if it["status"] != "closed"]
@@ -566,7 +585,8 @@ def digest(items, today, window, seen=None):
     if seen:
         sections += [("Cierres verificados", [it for it in items if it["status"] == "closed"]),
                      ("Otras novedades", items)]
-    lines, shown = [], set()
+    lines = ["Crianza: la marca anterior usa un esquema previo; se omitieron diferencias de campos que esa marca no registraba."] if legacy else []
+    shown = set()
     for title, group in sections:
         group = [it for it in group if it["id"] not in shown and (not seen or changes[it["id"]])]
         extra = [f"  - {pid}: ya no figura en el índice." for pid in gone] if title == "Otras novedades" else []
@@ -610,11 +630,18 @@ def record(root, finding, today):
     data = read_index(path) if path.exists() else {"schemaVersion": 2, "items": []}
     if not isinstance(finding, dict):
         raise DataError("un hallazgo tiene que ser un objeto JSON")
+    lifecycle_fields = {"status", "verification", "history", "extensions", "blockedBy"}
+    supplied_lifecycle = sorted(set(finding) & lifecycle_fields)
+    if supplied_lifecycle:
+        raise DataError(f"un hallazgo nuevo no controla campos de ciclo de vida: {', '.join(supplied_lifecycle)}")
     fingerprint = require_text(finding.get("fingerprint"), "un hallazgo necesita fingerprint: la identidad del evento que lo detectó")
     if "evidenceRevision" in finding:
         finding = {**finding, "evidenceRevision": require_text(finding["evidenceRevision"], "evidenceRevision")}
     fingerprint = fingerprint.strip()
-    match = next((it for it in data["items"] if isinstance(it.get("fingerprint"), str) and it["fingerprint"].strip() == fingerprint), None)
+    decisions = registered_decisions(Tree(root))
+    validate_index(data["items"], decisions)
+    matches = [it for it in data["items"] if isinstance(it.get("fingerprint"), str) and it["fingerprint"].strip() == fingerprint]
+    match = next((it for it in matches if it.get("status", "open") != "closed"), matches[0] if matches else None)
     if match and match.get("status", "open") != "closed":
         return "ya registrado", match["id"]
     if match:
@@ -627,8 +654,7 @@ def record(root, finding, today):
             evidence = finding.get("evidence", finding["evidenceRevision"])
             evidence = require_text(evidence, "evidence de la reapertura")
             match.setdefault("history", []).append({"at": str(today), "event": "reabierto", "evidence": evidence.strip()})
-            decisions = registered_decisions(Tree(root))
-            items = [validate_item(it, f"{TRIGGERS} {it.get('id')}", decisions) for it in data["items"]]
+            items = validate_index(data["items"], decisions)
             problems = transition_problems({it.get("id"): it for it in before["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}, items)
             if problems:
                 raise DataError("; ".join(problems))
@@ -639,17 +665,16 @@ def record(root, finding, today):
     if any(it.get("id") == finding.get("id") for it in data["items"]):
         raise DataError(f"id repetido {finding.get('id')} con otra huella: elegir otro id")
     creation_fields = {"id", "decision", "title", "fingerprint", "evidenceRevision", "evidence", "owner", "responsible",
-                       "authority", "authorization", "severity", "reviewAt", "dueAt", "paths", "action"}
+                       "origin", "authority", "authorization", "severity", "reviewAt", "dueAt", "paths", "action", "closure"}
     item = {key: value for key, value in finding.items() if key in creation_fields}
     item.update(status="open", detectedAt=str(today), fingerprint=fingerprint)
     item.setdefault("reviewAt", item.get("dueAt", str(today)))
-    decisions = registered_decisions(Tree(root))
-    validated = validate_item(item, f"hallazgo {item.get('id')}", decisions)
-    problems = transition_problems({it.get("id"): it for it in data["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}, [
-        *[validate_item(it, f"{TRIGGERS} {it.get('id')}", decisions) for it in data["items"]], validated])
+    before = {it.get("id"): it for it in data["items"] if isinstance(it, dict) and isinstance(it.get("id"), str)}
+    data["items"].append(item)
+    items = validate_index(data["items"], decisions)
+    problems = transition_problems(before, items)
     if problems:
         raise DataError("; ".join(problems))
-    data["items"].append(item)
     data["schemaVersion"] = 2
     write_atomic(path, data)
     return "registrado", item["id"]
@@ -704,7 +729,7 @@ def main(argv=None):
         print("\n".join(lines))
         if a.mark_seen and a.state:
             a.state.parent.mkdir(parents=True, exist_ok=True)
-            write_atomic(a.state, {"today": str(today), "markedAt": str(today), "snapshot": snap})
+            write_atomic(a.state, {"snapshotVersion": 2, "today": str(today), "markedAt": str(today), "snapshot": snap})
         return 0
 
     paths = a.paths if a.paths is not None else (

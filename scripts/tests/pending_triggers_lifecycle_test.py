@@ -350,9 +350,8 @@ class Record(unittest.TestCase):
         self.assertEqual(self.rec(self.finding(fingerprint=""))[0], 2)
         self.assertEqual(self.rec(self.finding(authority="A1"))[0], 2)  # A1 sin autorización vigente
         self.assertEqual(self.rec(self.finding(id="viejo"))[0], 2)  # id de otro pendiente
-        self.assertEqual(self.rec(self.finding(status="closed"))[0], 0)  # el alta neutraliza estados del productor
-        self.assertEqual(self.r.read()["items"][-1]["status"], "open")
-        self.assertEqual(len(self.r.read()["items"]), 2)
+        self.assertEqual(self.rec(self.finding(status="closed"))[0], 2)  # el productor no controla el ciclo de vida
+        self.assertEqual(len(self.r.read()["items"]), 1)
 
     def test_partial_write_leaves_index_intact(self):
         before = self.r.index.read_bytes()
@@ -383,14 +382,12 @@ class Cycle4(unittest.TestCase):
         value.update(over)
         return value
 
-    def test_n24_creation_forces_open_even_if_input_claims_closed(self):
+    def test_n24_n36_creation_rejects_a_producer_claiming_closed(self):
         repo = Repo([])
         try:
             code, out = self.record(repo, self.finding(status="closed", verification="no verificada"))
-            self.assertEqual(code, 0, out)
-            saved = repo.read()["items"][-1]
-            self.assertEqual(saved["status"], "open")
-            self.assertNotIn("verification", saved)
+            self.assertEqual(code, 2, out)
+            self.assertEqual(repo.read()["items"], [])
         finally:
             repo.close()
 
@@ -497,6 +494,120 @@ class Cycle4(unittest.TestCase):
             repo.close()
 
 
+class Cycle5(unittest.TestCase):
+    def record(self, repo, finding, today="2026-12-12"):
+        source = repo.root / "finding.json"
+        source.write_text(json.dumps(finding), encoding="utf-8")
+        return repo.run("--record", str(source), "--today", today)
+
+    def finding(self, **over):
+        value = {
+            "id": "cycle-5",
+            "decision": "VCX-D087",
+            "title": "hallazgo del ciclo 5",
+            "fingerprint": "cycle-5:fingerprint",
+            "evidenceRevision": "r2",
+            "owner": "solera",
+            "authority": "A0",
+            "severity": "media",
+            "reviewAt": "2026-12-20",
+        }
+        value.update(over)
+        return value
+
+    def test_n29_digest_tracks_all_owner_relevant_fields_without_echoing_long_values(self):
+        today = D("2026-12-12")
+        base = item(id="digest", authority="A1", authorization="auth-1", origin="source-1", paths=["a/**"])
+        before = pt.validate_item(base, "digest")
+        _, snap = pt.digest([before], today, 14)
+        cases = {
+            "title": ("otro título secreto", "título actualizado"),
+            "origin": ("otro origen secreto", "origen actualizado"),
+            "authorization": ("auth-2-secreta", "autorización actualizada"),
+            "paths": (["b/**"], "rutas actualizadas"),
+            "decision": ("VCX-D999-secreta", "decisión actualizada"),
+        }
+        for field, (value, message) in cases.items():
+            with self.subTest(field=field):
+                changed = dict(base, **{field: value})
+                lines, _ = pt.digest([pt.validate_item(changed, "digest")], today, 14,
+                                     {"markedAt": str(today), "snapshot": snap})
+                text = "\n".join(lines)
+                self.assertIn(message, text)
+                if field not in ("title", "decision"):  # título y referencia se muestran siempre como identidad del ítem
+                    self.assertNotIn(str(value), text)
+
+    def test_n29_old_digest_marks_are_recognized_without_spurious_field_changes(self):
+        today = D("2026-12-12")
+        current = pt.validate_item(item(id="legacy", origin="source", paths=["a/**"]), "legacy")
+        _, snap = pt.digest([current], today, 14)
+        old = json.loads(json.dumps(snap))
+        for field in ("title", "origin", "authorization", "paths", "decision"):
+            old["legacy"].pop(field, None)
+        lines, _ = pt.digest([current], today, 14, {"markedAt": str(today), "snapshot": old})
+        text = "\n".join(lines)
+        self.assertIn("marca anterior usa un esquema previo", text)
+        self.assertNotIn("actualizad", text)
+
+    def test_n31_range_normalizes_both_evidence_revisions(self):
+        closed = item(
+            id="x", status="closed", verification="v1", evidenceRevision="r1",
+            history=[{"at": "2026-12-10", "event": "cerrado", "evidence": "e1"}],
+        )
+        reopened = item(
+            id="x", status="open", evidenceRevision=" r1 ",
+            history=closed["history"] + [{"at": "2026-12-12", "event": "reabierto", "evidence": "e2"}],
+        )
+        problems = pt.transition_problems({"x": closed}, [pt.validate_item(reopened, "x")])
+        self.assertTrue(any("sin una revisión de evidencia nueva" in p for p in problems), problems)
+
+    def test_n35_record_prefers_the_open_match_and_validates_the_whole_index(self):
+        closed = item(id="closed", fingerprint="same", status="closed", verification="v1", evidenceRevision="r1")
+        opened = item(id="open", fingerprint="same")
+        repo = Repo([closed, opened])
+        try:
+            before = repo.index.read_bytes()
+            code, out = self.record(repo, self.finding(fingerprint=" same ", evidenceRevision="r2", evidence="e2"))
+            self.assertEqual(code, 0, out)
+            self.assertEqual(out, "ya registrado: open\n")
+            self.assertEqual(repo.index.read_bytes(), before)
+        finally:
+            repo.close()
+
+        invalid = Repo([item(id="a", fingerprint="same"), item(id="b", fingerprint=" same ")])
+        try:
+            before = invalid.index.read_bytes()
+            code, out = self.record(invalid, self.finding(fingerprint="same"))
+            self.assertEqual(code, 2, out)
+            self.assertIn("huella repetida", out)
+            self.assertEqual(invalid.index.read_bytes(), before)
+        finally:
+            invalid.close()
+
+    def test_n36_record_preserves_origin_and_closure_and_rejects_lifecycle_fields(self):
+        repo = Repo([])
+        try:
+            code, out = self.record(repo, self.finding(origin="model-watch", closure="corrida verde"))
+            self.assertEqual(code, 0, out)
+            saved = repo.read()["items"][0]
+            self.assertEqual(saved["origin"], "model-watch")
+            self.assertEqual(saved["closure"], "corrida verde")
+        finally:
+            repo.close()
+
+        forbidden = {"status": "closed", "verification": "v", "history": [], "extensions": [], "blockedBy": "x"}
+        for field, value in forbidden.items():
+            with self.subTest(field=field):
+                repo = Repo([])
+                try:
+                    code, out = self.record(repo, self.finding(**{field: value}))
+                    self.assertEqual(code, 2, out)
+                    self.assertIn(field, out)
+                    self.assertEqual(repo.read()["items"], [])
+                finally:
+                    repo.close()
+
+
 class Digest(unittest.TestCase):
     def test_digest_shows_news_once(self):
         r = Repo([
@@ -508,6 +619,7 @@ class Digest(unittest.TestCase):
         state = r.root / "estado" / "digest.json"
         code, out = r.run("--digest", "--today", "2026-12-11", "--state", str(state), "--mark-seen")
         self.assertEqual(code, 0)
+        self.assertEqual(json.loads(state.read_text(encoding="utf-8"))["snapshotVersion"], 2)
         self.assertIn("Decisiones del Owner:\n  - dec (abierto · vencido; VCX-DTEST): T. Recomendación: decidir X", out)
         self.assertIn("Riesgos importantes:\n  - riesgo", out)
         self.assertIn("Bloqueos:\n  - blo", out)
