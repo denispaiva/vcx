@@ -304,7 +304,8 @@ function useHtml(u, it){
     ${u.note ? `<div class="note">${md(u.note)}</div>` : ""}</div>`;
 }
 function evaluationHtml(it){
-  if (!it.eval) return `<div class="evalbox"><div><span>Evaluación</span><span class="rev r-sin">Sin evaluación registrada</span></div></div>`;
+  if (it.eval === undefined) return "";
+  if (it.eval === null) return `<div class="evalbox"><div><span>Evaluación</span><span class="rev r-sin">Sin evaluación registrada</span></div></div>`;
   const rows = [
     ...(it.review ? [["Vigencia", `<span class="rev r-${it.review.key}">${esc(it.review.label)}</span>`]] : []),
     ["Decisión", esc(DECISION[it.eval.status] || it.eval.status || "—")], ["Decidida", fmt(it.eval.decidedAt)],

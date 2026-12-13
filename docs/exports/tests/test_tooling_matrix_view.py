@@ -26,6 +26,27 @@ def generated_data():
     return json.loads(encoded)
 
 
+def evaluation_html(item):
+    template = TEMPLATE.read_text()
+    function = template.split("function evaluationHtml(it){", 1)[1].split("\nfunction open(it){", 1)[0]
+    script = """
+const DECISION = {rejected: "Rechazada"};
+const LEVEL = {};
+const SOURCE = {};
+const esc = value => String(value ?? "");
+const fmt = value => String(value || "—");
+function evaluationHtml(it){%s
+console.log(evaluationHtml(JSON.parse(process.argv[1])));
+""" % function
+    completed = subprocess.run(
+        ["node", "-e", script, json.dumps(item)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout.rstrip("\n")
+
+
 class GeneratorContractTest(unittest.TestCase):
     def test_import_does_not_regenerate_the_html_view(self):
         before = OUTPUT.stat().st_mtime_ns
@@ -116,22 +137,25 @@ class GeneratorContractTest(unittest.TestCase):
     def test_rejected_evaluation_remains_visible_without_vigency(self):
         data = generated_data()
         rejected = next(item for item in data["items"] if item.get("eval") and item["eval"]["status"] == "rejected")
-        template = TEMPLATE.read_text()
+        detail = evaluation_html(rejected)
 
-        self.assertIsNotNone(rejected["eval"])
-        self.assertIn("function evaluationHtml(it)", template)
-        self.assertIn("it.review ?", template)
-        self.assertIn("evaluationHtml(it)", template.split("function open(it)", 1)[1])
+        self.assertIn("Decisión", detail)
+        self.assertIn("Rechazada", detail)
+        self.assertNotIn("Vigencia", detail)
 
     def test_missing_evaluation_is_explicit_in_detail_without_vigency(self):
         data = generated_data()
         unevaluated = next(item for item in data["items"] if item.get("eval") is None)
-        template = TEMPLATE.read_text()
+        detail = evaluation_html(unevaluated)
 
-        self.assertIsNone(unevaluated["eval"])
-        self.assertIn("Sin evaluación registrada", template)
-        self.assertIn("function evaluationHtml(it)", template)
-        self.assertIn("evaluationHtml(it)", template.split("function open(it)", 1)[1])
+        self.assertIn("Sin evaluación registrada", detail)
+        self.assertNotIn("Vigencia", detail)
+
+    def test_capability_without_evaluation_contract_has_no_evaluation_box(self):
+        data = generated_data()
+        capability = next(item for item in data["items"] if item["kind"].startswith("Capacidad") and "eval" not in item)
+
+        self.assertEqual("", evaluation_html(capability))
 
 
 if __name__ == "__main__":
