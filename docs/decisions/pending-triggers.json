@@ -386,6 +386,32 @@
           "evidence": "resolución de independent-review-pilot (vcx#109)"
         }
       ]
+    },
+    {
+      "status": "open",
+      "detectedAt": "2026-12-13",
+      "id": "crianza-v1-deuda",
+      "decision": "VCX-D087",
+      "title": "Deuda baja de la estabilización de Crianza v1: N41, N42, N44 y P1",
+      "fingerprint": "crianza-v1:deuda:N41-N42-N44-P1",
+      "evidenceRevision": "revisiones independientes 5, 6 y 7 de Crianza v1",
+      "origin": "Crianza v1, ciclos 5 a 7",
+      "owner": "solera",
+      "severity": "baja",
+      "authority": "A2",
+      "paths": [
+        "scripts/pending_triggers.py"
+      ],
+      "reviewAt": "2026-12-27",
+      "action": "Proponer al Owner un ciclo corto con las correcciones ya definidas en los informes de revisión, en este orden: N44 (catálogo de Barenboim), N41 (ledger de Crianza), P1 (arranque de model-watch) y N42 (pending_triggers.py, en este repositorio). El ciclo necesita autorización",
+      "closure": "los cuatro corregidos con prueba e integrados, o descartados por el Owner",
+      "history": [
+        {
+          "at": "2026-12-13",
+          "event": "registrado",
+          "evidence": "pedido del Owner en el chat de Claude Code ante «¿Abro el PR del punto 1?»"
+        }
+      ]
     }
   ]
 }
