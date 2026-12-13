@@ -1,0 +1,358 @@
+[
+  {
+    "id": "image-intake",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/image-intake/cli.mjs",
+      "packages/cli/image-intake/contract.mjs",
+      "packages/cli/image-intake/engine.mjs",
+      "packages/cli/image-intake/drivers/macos-vision.mjs"
+    ],
+    "publicEntryPoints": [
+      "brix image intake",
+      "packages/cli/image-intake/engine.mjs",
+      "packages/cli/image-intake/drivers/macos-vision.mjs"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/bin/brix.js",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/image-intake/"
+      ],
+      "evaluation": [
+        "conductor://workspace?id=8f0c0d70-5c8f-4d77-9220-8a2d7b641b0e&session=3db1f2fa-7a94-46e1-a5b0-583402ad9c73"
+      ]
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "tool-score",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/scoring/engine.mjs",
+      "packages/cli/scoring/default-scoring-policy.json",
+      "packages/cli/scoring/subfactor-evidence.schema.json"
+    ],
+    "publicEntryPoints": [
+      "brix tool score evaluate",
+      "brix tool score decide",
+      "packages/cli/scoring/engine.mjs"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/scoring/engine.mjs",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/scoring/subfactor-evidence.schema.json"
+      ],
+      "evaluation": [
+        "../../superpowers/reports/2026-11-01-scoring-engine-external-output-check.md"
+      ]
+    },
+    "usageEvidenceRefs": [
+      {
+        "ref": "../score-runs.jsonl:36-37",
+        "consumer": "VCX tooling governance",
+        "brixRevision": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66",
+        "output": "Evaluation record and pending recommendation for mattpocock-to-spec",
+        "consumption": "The human decision was recorded with tool score decide",
+        "consequence": "The candidate was deferred to 2026-12-21 and the records were versioned in VCX commit fd0a4d24b51281788e5f60aadcdd65e15b97a382",
+        "limits": "The score supported governance but did not make the human decision"
+      },
+      {
+        "ref": "../score-runs.jsonl:38-39",
+        "consumer": "VCX tooling governance",
+        "brixRevision": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66",
+        "output": "Evaluation record and pending recommendation for mattpocock-grilling",
+        "consumption": "The human decision was recorded with tool score decide",
+        "consequence": "The candidate was rejected and the records were versioned in VCX commit 16059c60c2a2b7c506187aee3d88200ed7a8d5a7",
+        "limits": "The score supported governance but did not make the human decision"
+      }
+    ],
+    "usageEvidenceStrength": "strong"
+  },
+  {
+    "id": "spec-generator",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/src/commands/idea.js"
+    ],
+    "publicEntryPoints": [
+      "brix idea <file.md>"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/src/commands/idea.js"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "graduate",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/src/commands/graduate.js"
+    ],
+    "publicEntryPoints": [
+      "brix graduate [path]"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/src/commands/graduate.js"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "ci",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/src/commands/ci.js"
+    ],
+    "publicEntryPoints": [
+      "brix ci"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/src/commands/ci.js"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "finops-validate",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/finops/engine.mjs",
+      "packages/cli/finops/billing-ledger.schema.json"
+    ],
+    "publicEntryPoints": [
+      "brix finops validate --portfolio <dir>",
+      "brix finops validate <ledger.json>",
+      "packages/cli/finops/engine.mjs"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/finops/engine.mjs",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/finops/billing-ledger.schema.json"
+      ],
+      "evaluation": [
+        "../../superpowers/reports/2026-11-09-brix-e1-export.md"
+      ]
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "seeding",
+    "kind": "cli",
+    "status": "implemented",
+    "sourcePaths": [
+      "packages/cli/bin/brix.js",
+      "packages/cli/seeding/engine.mjs",
+      "packages/cli/seeding/scenario.schema.json",
+      "packages/cli/seeding/lib/driver-contract.mjs",
+      "packages/cli/seeding/lib/fake-driver.mjs"
+    ],
+    "publicEntryPoints": [
+      "brix seed run",
+      "brix seed validate",
+      "brix seed clean",
+      "brix seed list",
+      "packages/cli/seeding/engine.mjs"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/seeding/engine.mjs",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/seeding/scenario.schema.json",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:packages/cli/seeding/lib/driver-contract.mjs"
+      ],
+      "evaluation": [
+        "../../superpowers/reports/2026-11-09-brix-e1-export.md"
+      ]
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "brix-image-intake",
+    "kind": "skill",
+    "status": "implemented",
+    "sourcePaths": [
+      ".agents/skills/brix-image-intake/SKILL.md",
+      ".agents/skills/brix-image-intake/PROVENANCE.md"
+    ],
+    "publicEntryPoints": [
+      "brix-image-intake"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:.agents/skills/brix-image-intake/SKILL.md"
+      ],
+      "evaluation": [
+        "conductor://workspace?id=8f0c0d70-5c8f-4d77-9220-8a2d7b641b0e&session=3db1f2fa-7a94-46e1-a5b0-583402ad9c73"
+      ]
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "brix-killer-questions",
+    "kind": "skill",
+    "status": "candidate",
+    "sourcePaths": [
+      ".agents/skills/brix-killer-questions/SKILL.md",
+      ".agents/skills/brix-killer-questions/PROVENANCE.md",
+      ".agents/skills/brix-killer-questions/UPSTREAM-SKILL.md"
+    ],
+    "publicEntryPoints": [
+      "brix-killer-questions"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:.agents/skills/brix-killer-questions/SKILL.md"
+      ],
+      "evaluation": [
+        "../../superpowers/reports/2026-11-01-killer-questions-instrument.md",
+        "../../superpowers/reports/2026-11-02-killer-questions-round3.md"
+      ]
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "brix-llm-council",
+    "kind": "skill",
+    "status": "implemented",
+    "sourcePaths": [
+      ".agents/skills/brix-llm-council/SKILL.md",
+      ".agents/skills/brix-llm-council/PROVENANCE.md"
+    ],
+    "publicEntryPoints": [
+      "brix-llm-council"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:.agents/skills/brix-llm-council/SKILL.md"
+      ],
+      "evaluation": [
+        "../../superpowers/reports/2026-11-01-council-stage3-evaluation.md",
+        "../evaluations/brix-llm-council.evaluation.json"
+      ]
+    },
+    "usageEvidenceRefs": [
+      {
+        "ref": "../../superpowers/reports/2026-11-01-council-stage2-runs.md",
+        "consumer": "VCX inherited-debt design review",
+        "brixRevision": "vcx@b9bb57f:brix/.claude/skills/brix-llm-council/SKILL.md",
+        "output": "Complete advisory report for inherited-debt design revision 7cf7b0b",
+        "consumption": "The report was read and used as an explicit input to revise the design",
+        "consequence": "VCX commit 6934489fcae70085b81accd8c87bb96cc8b4a3de corrected the execution location, hooks prerequisite, tag destination, branch counts and added DH-25",
+        "limits": "Historical pre-extraction revision; the report is advisory and did not authorize the changes"
+      }
+    ],
+    "usageEvidenceStrength": "strong"
+  },
+  {
+    "id": "idea-intake",
+    "kind": "documented_target",
+    "status": "documented_target",
+    "sourcePaths": [
+      "docs/commands.md",
+      "docs/idea-intake.md"
+    ],
+    "publicEntryPoints": [
+      "brix idea [<text-or-file>]",
+      "/idea [<text-or-file>]"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:docs/commands.md",
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:docs/idea-intake.md"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "council-by-file",
+    "kind": "documented_target",
+    "status": "documented_target",
+    "sourcePaths": [
+      "docs/commands.md",
+      "docs/idea-intake.md"
+    ],
+    "publicEntryPoints": [
+      "brix council [<file.md>]",
+      "/council [<file.md>]"
+    ],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:docs/commands.md"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  },
+  {
+    "id": "reference-architecture-cost-base",
+    "kind": "documented_target",
+    "status": "documented_target",
+    "sourcePaths": [
+      "docs/reference-architecture.md"
+    ],
+    "publicEntryPoints": [],
+    "owner": "Brix",
+    "revision": "1eedd1c7a033accb462bd3341441ea99ac29e3f9",
+    "evidenceRefs": {
+      "implementation": [
+        "brix@1eedd1c7a033accb462bd3341441ea99ac29e3f9:docs/reference-architecture.md"
+      ],
+      "evaluation": []
+    },
+    "usageEvidenceRefs": [],
+    "usageEvidenceStrength": "none"
+  }
+]
