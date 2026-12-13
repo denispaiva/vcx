@@ -303,6 +303,17 @@ function useHtml(u, it){
     <div class="rel">${other}</div>
     ${u.note ? `<div class="note">${md(u.note)}</div>` : ""}</div>`;
 }
+function evaluationHtml(it){
+  if (!it.eval) return `<div class="evalbox"><div><span>Evaluación</span><span class="rev r-sin">Sin evaluación registrada</span></div></div>`;
+  const rows = [
+    ...(it.review ? [["Vigencia", `<span class="rev r-${it.review.key}">${esc(it.review.label)}</span>`]] : []),
+    ["Decisión", esc(DECISION[it.eval.status] || it.eval.status || "—")], ["Decidida", fmt(it.eval.decidedAt)],
+    ["Revisar el", fmt(it.eval.reviewAt)], ["Evaluación vence", fmt(it.eval.expiresAt)],
+    ["Puntaje", esc(it.eval.score)], ["Riesgo", esc(LEVEL[it.eval.risk] || it.eval.risk || "—")], ["Confianza", esc(LEVEL[it.eval.confidence] || it.eval.confidence || "—")],
+    ["Fuente", (SOURCE[it.eval.source] || esc(it.eval.source || "—")) + (it.eval.shadows ? " · prevalece sobre el registro del precursor" : "")]
+  ];
+  return `<div class="evalbox">${rows.map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("")}</div>`;
+}
 function open(it){
   const named = it.name !== it.id;
   document.getElementById("dlg-title").innerHTML = it.code && !named ? `<code>${esc(it.id)}</code>` : esc(it.name);
@@ -311,13 +322,7 @@ function open(it){
     (named ? `Clave <code>${esc(it.id)}</code> · ` : "") + `${esc(it.kind)} · vive en <b>${esc(it.home)}</b> · fuente: ${md(it.source)}` + (it.origin ? ` · construida por ${md(it.origin)}` : "") + (it.role ? ` · ejercida por el rol <b>${esc(it.role)}</b>` : "") + (it.note ? `<br>${md(it.note)}` : "") +
     (it.replacedBy ? `<br><span class="swap out">Reemplazada por ${esc(it.replacedBy)}</span>` : "") +
     (it.replaces ? `<br><span class="swap in">Reemplaza a ${esc(it.replaces)}</span>` : "") +
-    (it.review ? `<div class="evalbox">${it.eval ? [
-      ["Revisión", `<span class="rev r-${it.review.key}">${esc(it.review.label)}</span>`],
-      ["Decisión", esc(DECISION[it.eval.status] || it.eval.status || "—")], ["Decidida", fmt(it.eval.decidedAt)],
-      ["Revisar el", fmt(it.eval.reviewAt)], ["Evaluación vence", fmt(it.eval.expiresAt)],
-      ["Puntaje", esc(it.eval.score)], ["Riesgo", esc(LEVEL[it.eval.risk] || it.eval.risk || "—")], ["Confianza", esc(LEVEL[it.eval.confidence] || it.eval.confidence || "—")],
-      ["Fuente", (SOURCE[it.eval.source] || esc(it.eval.source || "—")) + (it.eval.shadows ? " · prevalece sobre el registro del precursor" : "")]
-    ].map(([k, v]) => `<div><span>${k}</span>${v}</div>`).join("") : `<div><span>Revisión</span><span class="rev r-sin">Sin evaluación registrada</span></div>`}</div>` : "");
+    evaluationHtml(it);
   const body = PRODUCTS.filter(p => it.uses.some(u => u.product === p)).map(p =>
     `<h4>Consumido por ${esc(p)}</h4>` + it.uses.filter(u => u.product === p).map(u => useHtml(u, it)).join("")).join("") + evidenceHtml(it.evidence);
   document.getElementById("dlg-body").innerHTML = body;

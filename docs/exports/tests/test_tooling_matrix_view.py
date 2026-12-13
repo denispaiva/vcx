@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 GENERATOR = ROOT / "docs/exports/build_tooling_matrix_view.py"
 OUTPUT = ROOT / "docs/exports/tooling-matrix.html"
+TEMPLATE = ROOT / "docs/exports/tooling-matrix.template.html"
 
 
 def load_generator():
@@ -111,6 +112,26 @@ class GeneratorContractTest(unittest.TestCase):
         self.assertRegex(data["rev"], r"^[0-9a-f]+ \d{4}-\d{2}-\d{2}$")
         self.assertRegex(data["vcxEvalsRev"], r"^[0-9a-f]+ \d{4}-\d{2}-\d{2}$")
         self.assertRegex(data["viewRev"], r"^[0-9a-f]+ \d{4}-\d{2}-\d{2}$")
+
+    def test_rejected_evaluation_remains_visible_without_vigency(self):
+        data = generated_data()
+        rejected = next(item for item in data["items"] if item.get("eval") and item["eval"]["status"] == "rejected")
+        template = TEMPLATE.read_text()
+
+        self.assertIsNotNone(rejected["eval"])
+        self.assertIn("function evaluationHtml(it)", template)
+        self.assertIn("it.review ?", template)
+        self.assertIn("evaluationHtml(it)", template.split("function open(it)", 1)[1])
+
+    def test_missing_evaluation_is_explicit_in_detail_without_vigency(self):
+        data = generated_data()
+        unevaluated = next(item for item in data["items"] if item.get("eval") is None)
+        template = TEMPLATE.read_text()
+
+        self.assertIsNone(unevaluated["eval"])
+        self.assertIn("Sin evaluación registrada", template)
+        self.assertIn("function evaluationHtml(it)", template)
+        self.assertIn("evaluationHtml(it)", template.split("function open(it)", 1)[1])
 
 
 if __name__ == "__main__":
