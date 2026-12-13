@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { chmod, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -81,17 +81,17 @@ test("startBrowserSession opens a file URL, evaluates the page, and closes idemp
 test("startBrowserSession reports spawn errors and removes its temporary profile", async () => {
   const fixtureDir = await mkdtemp(path.join(os.tmpdir(), "vcx-browser-session-fixture-"));
   const invalidBrowser = path.join(fixtureDir, "invalid-browser");
+  const profileRoot = path.join(fixtureDir, "profiles");
   await writeFile(invalidBrowser, "not an executable image\n");
   await chmod(invalidBrowser, 0o755);
-  const profilesBefore = (await readdir(os.tmpdir())).filter(name => name.startsWith("vcx-tooling-matrix-browser-")).sort();
+  await mkdir(profileRoot);
 
   try {
     await assert.rejects(
-      startBrowserSession({ browserPath: invalidBrowser, url: pathToFileURL(invalidBrowser).href, timeoutMs: 500 }),
+      startBrowserSession({ browserPath: invalidBrowser, url: pathToFileURL(invalidBrowser).href, timeoutMs: 500, profileRoot }),
       /TOOLING_MATRIX_BROWSER/u,
     );
-    const profilesAfter = (await readdir(os.tmpdir())).filter(name => name.startsWith("vcx-tooling-matrix-browser-")).sort();
-    assert.deepEqual(profilesAfter, profilesBefore);
+    assert.deepEqual(await readdir(profileRoot), []);
   } finally {
     await rm(fixtureDir, { recursive: true, force: true });
   }

@@ -169,11 +169,11 @@ async function waitUntilReady(connection, url, deadline) {
   throw new Error(`La página ${url} no terminó de cargar antes del límite de la sesión.`);
 }
 
-export async function startBrowserSession({ browserPath = findBrowser(), url, timeoutMs = 10_000 }) {
+export async function startBrowserSession({ browserPath = findBrowser(), url, timeoutMs = 10_000, profileRoot = os.tmpdir() }) {
   if (!url?.startsWith("file:")) throw new Error("La sesión de prueba solo admite URLs file:.");
   if (!isExecutable(browserPath)) throw new Error(`El navegador no existe o no es ejecutable: ${browserPath}`);
 
-  const profileDir = await mkdtemp(path.join(os.tmpdir(), "vcx-tooling-matrix-browser-"));
+  const profileDir = await mkdtemp(path.join(profileRoot, "vcx-tooling-matrix-browser-"));
   let browser;
   try {
     browser = spawn(browserPath, [
