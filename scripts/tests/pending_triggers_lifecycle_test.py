@@ -260,19 +260,19 @@ class DigestOverTime(unittest.TestCase):
 
     def mark(self, items, today):
         lines, snap = self.run_digest(items, today, None)
-        return {"today": today, "markedAt": today, "snapshot": snap}
+        return {"snapshotVersion": 2, "today": today, "markedAt": today, "snapshot": snap}
 
     def test_due_today_then_overdue(self):
         seen = self.mark([self.base], "2026-12-11")  # próximo
         lines, snap = self.run_digest([self.base], "2026-12-12", seen)
         self.assertIn("Decisiones del Owner:", lines)
         self.assertTrue(any("vence hoy" in l for l in lines), lines)
-        seen = {"markedAt": "2026-12-12", "snapshot": snap}
+        seen = {"snapshotVersion": 2, "markedAt": "2026-12-12", "snapshot": snap}
         lines, snap = self.run_digest([self.base], "2026-12-12", seen)
         self.assertEqual(lines, ["Crianza: sin novedades desde 2026-12-12."])  # consulta repetida
         lines, snap = self.run_digest([self.base], "2026-12-13", seen)
         self.assertTrue(any("vencido" in l for l in lines), lines)  # vence hoy -> vencido
-        seen = {"markedAt": "2026-12-13", "snapshot": snap}
+        seen = {"snapshotVersion": 2, "markedAt": "2026-12-13", "snapshot": snap}
         self.assertEqual(self.run_digest([self.base], "2026-12-14", seen)[0], ["Crianza: sin novedades desde 2026-12-13."])  # sigue vencido: no se repite
 
     def test_field_changes_are_news(self):
@@ -468,7 +468,7 @@ class Cycle4(unittest.TestCase):
         today = D("2026-12-12")
         before = pt.validate_item(item(id="owner", responsible="alice"), "owner")
         _, snap = pt.digest([before], today, 14)
-        seen = {"markedAt": str(today), "snapshot": snap}
+        seen = {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap}
         after = pt.validate_item(item(id="owner", responsible="bob"), "owner")
         lines, _ = pt.digest([after], today, 14, seen)
         self.assertTrue(any("responsable: alice → bob" in line for line in lines), lines)
@@ -488,7 +488,7 @@ class Cycle4(unittest.TestCase):
             evaluation["humanDecision"]["status"] = "rejected"
             path.write_text(json.dumps(evaluation), encoding="utf-8")
             changed = pt.load_items(pt.Tree(repo.root))
-            lines, _ = pt.digest(changed, today, 14, {"markedAt": str(today), "snapshot": snap})
+            lines, _ = pt.digest(changed, today, 14, {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap})
             self.assertTrue(any("decisión humana: deferred → rejected" in line for line in lines), lines)
         finally:
             repo.close()
@@ -531,7 +531,7 @@ class Cycle5(unittest.TestCase):
             with self.subTest(field=field):
                 changed = dict(base, **{field: value})
                 lines, _ = pt.digest([pt.validate_item(changed, "digest")], today, 14,
-                                     {"markedAt": str(today), "snapshot": snap})
+                                     {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap})
                 text = "\n".join(lines)
                 self.assertIn(message, text)
                 if field not in ("title", "decision"):  # título y referencia se muestran siempre como identidad del ítem
@@ -548,6 +548,27 @@ class Cycle5(unittest.TestCase):
         text = "\n".join(lines)
         self.assertIn("marca anterior usa un esquema previo", text)
         self.assertNotIn("actualizad", text)
+
+    def test_n38_v2_digest_marks_with_tooling_evaluations_are_not_legacy(self):
+        today = D("2026-12-12")
+        current = pt.validate_item(item(id="digest-v2"), "digest-v2")
+        evaluation = {
+            "id": "tooling:example", "ref": "docs/tooling/evaluations/example.evaluation.json",
+            "title": "evaluación de example (accepted)", "paths": [],
+            "dates": [("revisión", D("2026-12-20"))], "status": "open",
+            "raw": {"humanDecisionStatus": "accepted"}, "indexed": False,
+        }
+        _, snap = pt.digest([current, evaluation], today, 14)
+        mark = {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap}
+
+        lines, _ = pt.digest([current, evaluation], today, 14, mark)
+        self.assertEqual(lines, [f"Crianza: sin novedades desde {today}."])
+
+        changed = pt.validate_item(item(id="digest-v2", severity="alta"), "digest-v2")
+        lines, _ = pt.digest([changed, evaluation], today, 14, mark)
+        text = "\n".join(lines)
+        self.assertIn("severidad: — → alta", text)
+        self.assertNotIn("esquema previo", text)
 
     def test_n31_range_normalizes_both_evidence_revisions(self):
         closed = item(
@@ -729,7 +750,7 @@ class SecondCycle(unittest.TestCase):
                     before = [pt.date_state(d, today, 2)[0] for d in (review, due)]
                     after = [pt.date_state(d, today + dt.timedelta(days=1), 2)[0] for d in (review, due)]
                     _, snap = pt.digest([it], today, 2, None)
-                    lines, _ = pt.digest([it], today + dt.timedelta(days=1), 2, {"markedAt": str(today), "snapshot": snap})
+                    lines, _ = pt.digest([it], today + dt.timedelta(days=1), 2, {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap})
                     quiet = lines == [f"Crianza: sin novedades desde {today}."]
                     with self.subTest(review=str(review), due=str(due), today=str(today)):
                         self.assertEqual(quiet, before == after, lines)
@@ -742,7 +763,7 @@ class SecondCycle(unittest.TestCase):
         # Recordatorio ya vencido; el vencimiento llega hoy: el resumen lo informa.
         it = pt.validate_item(item(id="m", reviewAt="2026-12-05", dueAt="2026-12-12", authority="A2"), "m")
         _, snap = pt.digest([it], D("2026-12-11"), 14, None)
-        lines, _ = pt.digest([it], D("2026-12-12"), 14, {"markedAt": "2026-12-11", "snapshot": snap})
+        lines, _ = pt.digest([it], D("2026-12-12"), 14, {"snapshotVersion": 2, "markedAt": "2026-12-11", "snapshot": snap})
         self.assertTrue(any("recordatorio vencido · vencimiento vence hoy" in l for l in lines), lines)
 
 
@@ -928,12 +949,12 @@ class ThirdCycle(unittest.TestCase):
         it = item(id="c", reviewAt="2026-12-01", dueAt="2026-12-01", authority="A2", history=[self.E0])
         load = lambda raw: [pt.validate_item(raw, "c")]
         _, snap = pt.digest(load(it), D("2026-12-11"), 14, None)
-        seen = {"markedAt": "2026-12-11", "snapshot": snap}
+        seen = {"snapshotVersion": 2, "markedAt": "2026-12-11", "snapshot": snap}
         lines, snap2 = pt.digest(load(dict(it, status="closed", verification="fixture")), D("2026-12-11"), 14, seen)
         self.assertIn("Cierres verificados:", lines)
         self.assertTrue(any("cerrado con verificación: fixture" in l for l in lines), lines)
         # Ya presentado: no se repite, ni cuando sus fechas cambian de estado con el día.
-        seen = {"markedAt": "2026-12-11", "snapshot": snap2}
+        seen = {"snapshotVersion": 2, "markedAt": "2026-12-11", "snapshot": snap2}
         for day in ("2026-12-11", "2026-12-20", "2027-03-01"):
             self.assertEqual(pt.digest(load(dict(it, status="closed", verification="fixture")), D(day), 14, seen)[0],
                              ["Crianza: sin novedades desde 2026-12-11."])
@@ -1015,7 +1036,7 @@ class ThirdCycle(unittest.TestCase):
                     news_seen += len(expect)
                 total += 1
                 if rnd.random() < 0.7:  # a veces el Owner no mira: los cambios se acumulan
-                    seen, marked_view = {"markedAt": str(today), "snapshot": snap}, current
+                    seen, marked_view = {"snapshotVersion": 2, "markedAt": str(today), "snapshot": snap}, current
                     self.assertEqual(pt.digest(loaded, today, window, seen)[0], [f"Crianza: sin novedades desde {today}."])
         self.assertGreater(total, 1500)
         self.assertGreater(news_seen, 500)

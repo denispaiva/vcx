@@ -501,6 +501,7 @@ LONG_CHANGES = {
     "authorization": "autorización actualizada", "paths": "rutas actualizadas", "action": "recomendación actualizada",
     "closure": "criterio de cierre actualizado", "verification": "verificación actualizada",
 }  # texto largo: se informa que cambió, no el valor
+LEGACY_MISSING_KEYS = {"title", "decision", "origin", "authorization", "paths"}
 
 
 def snapshot(items, today, window):
@@ -529,7 +530,7 @@ def news(prev, cur, it, legacy=False):
         else:
             out.append(f"estado: {STATUS_TEXT.get(old, old)} → {STATUS_TEXT[status]}")
     for key, label in SNAP_KEYS.items():
-        if legacy and key not in prev:
+        if legacy and key in LEGACY_MISSING_KEYS and key not in prev:
             continue
         if prev.get(key) == cur.get(key) or (key == "verification" and status == "closed" and old != "closed"):
             continue
@@ -562,7 +563,7 @@ def digest(items, today, window, seen=None):
         seen = None  # una marca ilegible muestra el resumen completo, no silencio
     since = seen.get("markedAt", "la última revisión") if seen else None
     before = seen["snapshot"] if seen else {}
-    legacy = bool(seen and any(isinstance(old, dict) and ("title" not in old or "decision" not in old) for old in before.values()))
+    legacy = bool(seen and seen.get("snapshotVersion") != 2)
     changes = {it["id"]: news(before.get(it["id"]), snap[it["id"]], it, legacy) for it in items} if seen else {}
     gone = sorted(set(before) - set(snap))
     if seen and not gone and not any(changes.values()):
