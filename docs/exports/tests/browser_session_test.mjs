@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -91,6 +91,33 @@ test("startBrowserSession reports spawn errors and removes its temporary profile
       startBrowserSession({ browserPath: invalidBrowser, url: pathToFileURL(invalidBrowser).href, timeoutMs: 500, profileRoot }),
       /TOOLING_MATRIX_BROWSER/u,
     );
+    assert.deepEqual(await readdir(profileRoot), []);
+  } finally {
+    await rm(fixtureDir, { recursive: true, force: true });
+  }
+});
+
+test("startBrowserSession times out a live browser and removes process and profile", async () => {
+  const fixtureDir = await mkdtemp(path.join(os.tmpdir(), "vcx-browser-session-fixture-"));
+  const profileRoot = path.join(fixtureDir, "profiles");
+  const pidFile = path.join(fixtureDir, "fake-browser.pid");
+  const fakeBrowser = path.join(fixtureDir, "fake-browser.mjs");
+  await mkdir(profileRoot);
+  await writeFile(fakeBrowser, `#!/usr/bin/env node
+import { writeFileSync } from "node:fs";
+writeFileSync(${JSON.stringify(pidFile)}, String(process.pid));
+process.on("SIGTERM", () => process.exit(0));
+setInterval(() => {}, 1000);
+`);
+  await chmod(fakeBrowser, 0o755);
+
+  try {
+    await assert.rejects(
+      startBrowserSession({ browserPath: fakeBrowser, url: pathToFileURL(fakeBrowser).href, timeoutMs: 500, profileRoot }),
+      /no publicó DevToolsActivePort/u,
+    );
+    const pid = Number(await readFile(pidFile, "utf8"));
+    assert.throws(() => process.kill(pid, 0), error => error.code === "ESRCH");
     assert.deepEqual(await readdir(profileRoot), []);
   } finally {
     await rm(fixtureDir, { recursive: true, force: true });
