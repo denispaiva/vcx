@@ -347,14 +347,17 @@
       "owner": "solera",
       "authority": "A2",
       "severity": "media",
-      "status": "blocked",
-      "blockedBy": "solera#140 sin integrar (solera#138 se integró el 2026-12-13)",
-      "action": "Con solera#140 integrado, abrir en solera el PR de routing.json y regenerar la vista del catálogo con catalog-check.mjs --write; si Crianza se retira sin integrarse, aplicarlo sobre el resolver vigente",
+      "action": "Integrar solera#144, que aplica el cambio en routing.json y regenera la vista del catálogo desde vcx@693ebac; se cierra con verificación cuando entre",
       "history": [
         {
           "at": "2026-12-12",
           "event": "registrado",
           "evidence": "precisión de VCX-D078 del 2026-12-12 (vcx#109)"
+        },
+        {
+          "at": "2026-12-13",
+          "event": "desbloqueado",
+          "evidence": "solera#138 y solera#140 integrados; PR abierto: solera#144"
         }
       ]
     },
