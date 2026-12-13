@@ -104,7 +104,8 @@ test("evaluate rejects when a CDP request exceeds the session timeout", { timeou
   const session = await startBrowserSession({
     browserPath: INSTALLED_BROWSER,
     url: pathToFileURL(fixture).href,
-    timeoutMs: 1_000,
+    timeoutMs: 8_000,
+    requestTimeoutMs: 300,
   });
   const evaluation = session.evaluate("new Promise(() => {})");
 
@@ -112,9 +113,9 @@ test("evaluate rejects when a CDP request exceeds the session timeout", { timeou
     await assert.rejects(
       Promise.race([
         evaluation,
-        new Promise((_, reject) => setTimeout(() => reject(new Error("límite externo agotado")), 1_500)),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("límite externo agotado")), 800)),
       ]),
-      /CDP Runtime\.evaluate no respondió en 1000 ms/u,
+      /CDP Runtime\.evaluate no respondió en 300 ms/u,
     );
   } finally {
     await session.close();

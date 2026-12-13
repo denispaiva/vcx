@@ -169,7 +169,13 @@ async function waitUntilReady(connection, url, deadline) {
   throw new Error(`La página ${url} no terminó de cargar antes del límite de la sesión.`);
 }
 
-export async function startBrowserSession({ browserPath = findBrowser(), url, timeoutMs = 10_000, profileRoot = os.tmpdir() }) {
+export async function startBrowserSession({
+  browserPath = findBrowser(),
+  url,
+  timeoutMs = 10_000,
+  requestTimeoutMs = timeoutMs,
+  profileRoot = os.tmpdir(),
+}) {
   if (!url?.startsWith("file:")) throw new Error("La sesión de prueba solo admite URLs file:.");
   if (!isExecutable(browserPath)) throw new Error(`El navegador no existe o no es ejecutable: ${browserPath}`);
 
@@ -214,7 +220,7 @@ export async function startBrowserSession({ browserPath = findBrowser(), url, ti
     });
     if (!response.ok) throw new Error(`CDP no creó la pestaña: HTTP ${response.status}.`);
     const target = await response.json();
-    connection = await connect(target.webSocketDebuggerUrl, remaining(), timeoutMs);
+    connection = await connect(target.webSocketDebuggerUrl, remaining(), requestTimeoutMs);
     await connection.send("Runtime.enable", {}, remaining());
     await connection.send("Page.enable", {}, remaining());
     await connection.send("Page.navigate", { url }, remaining());
