@@ -133,7 +133,16 @@
       "owner": "vcx",
       "authority": "A2",
       "severity": "media",
-      "action": "Registrar como evidencia auxiliar la caché de Codex del 11/12 (lista gpt-6.2-astra y gpt-6-luna, y candidatos balanced como gpt-6.2-sol); el Owner confirma en el selector nativo, sin costo, y decide el modelo balanced o mantiene la sustitución a frontier"
+      "action": "Registrar como evidencia auxiliar la caché de Codex del 11/12 (lista gpt-6.2-astra y gpt-6-luna, y candidatos balanced como gpt-6.2-sol); el Owner confirma en el selector nativo, sin costo, y decide el modelo balanced o mantiene la sustitución a frontier",
+      "status": "closed",
+      "verification": "Resuelto el 2026-12-12 (VCX-D078, vcx#109): la lista de modelos de Codex que expone Conductor incluye gpt-6.2-astra y gpt-6-luna; el PO eligió gpt-6.1-terra como balanced. Límite: lista de Conductor, sin llamada de verificación",
+      "history": [
+        {
+          "at": "2026-12-12",
+          "event": "cerrado",
+          "evidence": "lista de modelos de Codex de Conductor; elección del PO en el chat de Claude Code"
+        }
+      ]
     },
     {
       "id": "label-photos-central-labels",
@@ -155,7 +164,16 @@
       "owner": "solera",
       "authority": "A2",
       "severity": "media",
-      "action": "Medir con los criterios de VCX-D080 los PR elegibles, revisados y los hallazgos materiales aceptados (lectura, A0) y presentar adoptar, extender o retirar"
+      "action": "Medir con los criterios de VCX-D080 los PR elegibles, revisados y los hallazgos materiales aceptados (lectura, A0) y presentar adoptar, extender o retirar",
+      "status": "closed",
+      "verification": "Resuelto el 2026-12-12 (VCX-D080, vcx#109): el PO adoptó la revisión independiente como paso fijo, sin CI; sigue en teyst-independent-review-step",
+      "history": [
+        {
+          "at": "2026-12-12",
+          "event": "cerrado",
+          "evidence": "conteo de los comentarios review-pilot de solera-teyst; elección del PO en el chat de Claude Code"
+        }
+      ]
     },
     {
       "id": "teyst-root-advisories",
@@ -168,15 +186,21 @@
       "authority": "A2",
       "severity": "baja",
       "action": "Confirmar el descarte not_used de 55 y 56, cerrar solera-teyst#366 y registrar el cierre en VCX-D081",
-      "status": "resolved",
+      "status": "closed",
       "closure": "alertas 52 y 67 corregidas el 2026-12-04; 55 y 56 descartadas como not_used; falta la confirmación del Owner y cerrar solera-teyst#366",
       "history": [
         {
           "at": "2026-12-11",
           "event": "resuelto",
           "evidence": "Dependabot de solera-teyst: 52 y 67 fixed, 55 y 56 dismissed not_used"
+        },
+        {
+          "at": "2026-12-12",
+          "event": "cerrado",
+          "evidence": "solera-teyst#366 cerrado; Dependabot: 52 y 67 fixed, 55 y 56 dismissed not_used"
         }
-      ]
+      ],
+      "verification": "Cerrado el 2026-12-12 (VCX-D081, vcx#109): solera-teyst#366 cerrado como completado con autorización del PO; firebase 13.5.0 (2026-12-09) pide @grpc/grpc-js ~1.14.7"
     },
     {
       "id": "infisical-secrets-manager",
@@ -313,6 +337,48 @@
       "authority": "A2",
       "severity": "media",
       "action": "Contar las tareas del piloto con los denominadores de docs/architecture/crianza.md; con menos de 10 tareas, informar «sin datos suficientes» y decidir extender o retirar, sin promover"
+    },
+    {
+      "id": "barenboim-fable-escalation",
+      "decision": "VCX-D078",
+      "title": "Opus 5.5 como frontier por omisión del resolver de Barenboim y Fable 5.2 como escalamiento; gpt-6.1-terra como balanced de Codex",
+      "paths": [],
+      "reviewAt": "2026-12-19",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Integrar solera#144, que aplica el cambio en routing.json y regenera la vista del catálogo desde vcx@693ebac; se cierra con verificación cuando entre",
+      "history": [
+        {
+          "at": "2026-12-12",
+          "event": "registrado",
+          "evidence": "precisión de VCX-D078 del 2026-12-12 (vcx#109)"
+        },
+        {
+          "at": "2026-12-13",
+          "event": "desbloqueado",
+          "evidence": "solera#138 y solera#140 integrados; PR abierto: solera#144"
+        }
+      ]
+    },
+    {
+      "id": "teyst-independent-review-step",
+      "decision": "VCX-D080",
+      "title": "Convertir la revisión independiente de Teyst en paso fijo del flujo, sin CI",
+      "paths": [],
+      "reviewAt": "2026-12-19",
+      "dueAt": "2026-12-19",
+      "owner": "solera",
+      "authority": "A2",
+      "severity": "media",
+      "action": "Proponer el PR de solera-teyst que fija el paso de revisión en su AGENTS.md; el PR necesita la autorización del Owner",
+      "history": [
+        {
+          "at": "2026-12-12",
+          "event": "registrado",
+          "evidence": "resolución de independent-review-pilot (vcx#109)"
+        }
+      ]
     }
   ]
 }
