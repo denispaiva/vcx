@@ -17,7 +17,9 @@ Barenboim · adecuación del modelo · 3/3 · Adecuada. Se conservaron el agente
 
 ## Método y significado de la evidencia
 
-El inventario separa tres planos:
+El inventario separa implementación, ciclo de vida, evaluación, adopción y uso. `implementationStatus` describe si la interfaz está implementada, es un objetivo documental o histórica; `lifecycleStatus` distingue activa, candidata y deprecada. `evaluationStatus` y `adoptionStatus` conservan decisiones del contexto propietario sin reescribir el estado técnico.
+
+La evidencia se interpreta en tres planos:
 
 - **Implementación:** router, módulo, schema, driver, skill o contrato documental observable en la revisión fijada.
 - **Evaluación:** prueba o informe que examina comportamiento o controles. No cuenta como uso por sí mismo.
@@ -32,23 +34,23 @@ No se agregó un nivel intermedio porque no cambia la decisión de elegibilidad 
 
 ## Inventario observado
 
-| Capacidad | Superficie | Estado | Implementación | Evaluación localizada | Uso | Piloto elegible |
+| Capacidad | Superficie | Implementación | Ciclo de vida | Evaluación/adopción | Uso | Piloto elegible |
 |---|---|---|---|---|---|---|
-| `image-intake` | CLI y motor | `implemented` solo en `HEAD` | Router, contrato, motor y driver opcional | Sí, en otra sesión VCX; no se repitió | `none` | No |
-| `tool-score` | CLI y motor | `implemented` | `evaluate`, `decide`, política y schema | Sí | `strong` | Sí |
-| `spec-generator` | CLI `brix idea` actual | `implemented` | Generador de `SPEC.md` | No localizada | `none` | No |
-| `graduate` | CLI | `implemented` | Comando basado en `git subtree split` | No localizada | `none` | No |
-| `ci` | CLI | `implemented` | Generador de workflow | No localizada | `none` | No |
-| `finops-validate` | CLI y motor | `implemented` | Validador, agregador y schema | Verificación técnica en la extracción | `none` | No |
-| `seeding` | CLI, motor y driver | `implemented` | `run`, `validate`, `clean`, `list`, schema y contrato de driver | Verificación técnica en la extracción | `none` | No |
-| `brix-image-intake` | Skill | `implemented` solo en `HEAD` | Procedimiento ligado al contrato CLI | Sí, junto con la capacidad CLI | `none` | No |
-| `brix-killer-questions` | Skill | `candidate` | Procedimiento distribuible | Sí, con casos ficticios | `none` | No |
-| `brix-llm-council` | Skill | `implemented` como procedimiento | Skill sin driver CLI público | Sí | `strong` | Sí |
-| `idea-intake` | CLI/conversación objetivo | `documented_target` | Contrato documental | No localizada como implementación | `none` | No |
-| `council-by-file` | CLI/conversación objetivo | `documented_target` | Contrato documental | No localizada como CLI | `none` | No |
-| `reference-architecture-cost-base` | Objetivo documental | `documented_target` | Modelo de entrada y salida propuesto | No localizada como implementación | `none` | No |
+| `image-intake` | CLI y motor | `implemented` solo en `HEAD` | `active` | evaluada / sin decisión durable | `none` | No |
+| `tool-score` | CLI y motor | `implemented` | `active` | evaluada / sin decisión de catálogo | `strong` | Sí |
+| `spec-generator` | CLI `brix idea` actual | `implemented` | `active` | no evaluada / sin decisión | `none` | No |
+| `graduate` | CLI | `implemented` | `active` | no evaluada / sin decisión | `none` | No |
+| `ci` | CLI | `implemented` | `active` | no evaluada / sin decisión | `none` | No |
+| `finops-validate` | CLI y motor | `implemented` | `active` | evaluada técnicamente / sin decisión | `none` | No |
+| `seeding` | CLI, motor y driver | `implemented` | `active` | evaluada técnicamente / sin decisión | `none` | No |
+| `brix-image-intake` | Skill | `implemented` solo en `HEAD` | `active` | evaluada / sin decisión durable | `none` | No |
+| `brix-killer-questions` | Skill | `implemented` | `candidate` | evaluada con casos ficticios / sin decisión | `none` | No |
+| `brix-llm-council` | Skill | `implemented` como procedimiento | `active` | evaluada / `approved_with_exception` | `strong` | Sí |
+| `idea-intake` | CLI/conversación objetivo | `documented_target` | `candidate` | no evaluada / sin decisión | `none` | No |
+| `council-by-file` | CLI/conversación objetivo | `documented_target` | `candidate` | no evaluada / sin decisión | `none` | No |
+| `reference-architecture-cost-base` | Objetivo documental | `documented_target` | `candidate` | no evaluada / sin decisión | `none` | No |
 
-No hay una superficie pública actual que requiera estado `historical`. Los antecedentes históricos aparecen como procedencia de usos o evaluaciones, no como capacidades actuales adicionales.
+No hay una superficie pública actual con `implementationStatus: historical`. Los antecedentes históricos aparecen como procedencia de usos o evaluaciones, no como capacidades actuales adicionales.
 
 ### Superficies empaquetadas
 
@@ -130,7 +132,7 @@ El orden refleja fuerza y facilidad de reconstrucción, no una evaluación de me
 ## Verificación de los entregables
 
 - `python3 -m json.tool docs/tooling/brix-catalog/catalog.json`: JSON válido.
-- Verificador local sin dependencias: 13 entradas y 13 IDs únicos; 12 de 12 rutas CLI; 3 de 3 skills; estados, revisión, fuentes y enlaces locales válidos.
+- Verificador local sin dependencias: 13 entradas y 13 IDs únicos; 12 de 12 rutas CLI; 3 de 3 skills; estados separados, revisión, fuentes y enlaces locales válidos.
 - `betterleaks docs/tooling/brix-catalog --no-banner --no-color --redact --exit-code 1`: sin hallazgos; no se habilitó validación de credenciales ni red.
 - Comprobación de whitespace: sin espacios finales. Los dos archivos nuevos suman 494 líneas; `git status --short` no muestra otros entregables.
 - No se ejecutaron tests de producto: esta etapa no modifica comportamiento ejecutable. No se hizo commit, PR ni merge.

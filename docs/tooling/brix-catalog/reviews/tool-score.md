@@ -171,6 +171,21 @@ Tiempo de operador medido desde la creación del worktree hasta el cierre del pr
 - De ocho controles observados en `score-run.mjs`, solo la comparación del registro vigente con el hash del último log podría trasladarse al motor. Los campos `brixHead`, `cliTree`, `policySha256` y `formulaVersion` podrían dejar de duplicarse en el log, pero eliminar campos no equivale a retirar controles.
 - Ningún artefacto persistente completo puede retirarse: `score-runs.jsonl` aún conserva comando, operador, autorización implícita, estado previo y procedencia de cada `decide`.
 
+Los ocho controles y el denominador usado en el criterio de descarte son:
+
+| # | Control del adaptador | Evidencia en `docs/tooling/score-run.mjs` | Efecto del patch experimental |
+|---:|---|---|---|
+| 1 | Ejecutar desde la raíz explícita de VCX | líneas 148–151 | Se conserva; el motor no conoce el contexto propietario. |
+| 2 | Impedir flags/configuración que desvíen rutas fijadas | líneas 153–160 | Se conserva. |
+| 3 | Exigir tiempo, operador e identidad de candidato válidos | líneas 162–185 | Se conserva; son autoridad y procedencia del consumidor. |
+| 4 | Verificar motor/política limpios y capturar su fingerprint antes de correr | líneas 187–191 | Se conserva; `runProvenance` acepta la afirmación del caller, no la comprueba. |
+| 5 | Comparar el hash del registro vigente con la última línea del log | líneas 193–207 | **Retirable:** `expectedEvaluationSha256` permite mover la precondición de escritura al motor. |
+| 6 | Exigir confirmación antes de reemplazar una decisión humana | líneas 209–223 | Se conserva; es política de gobierno de VCX. |
+| 7 | Verificar disponibilidad/ausencia autorizada de evidencia comunitaria antes y después | líneas 225–242 y 316–325 | Se conserva; depende de la política y del colector del consumidor. |
+| 8 | Comprobar que motor y política no cambiaron durante la corrida | líneas 295 y 305–313 | Se conserva; el patch no vuelve atómica la corrida. |
+
+Clasificación aplicada: un control cuenta como retirable solo si el adaptador puede eliminar su gate completo sin perder la propiedad que protege. Quitar del log `brixHead`, `cliTree`, `policySha256` o `formulaVersion` reduce campos duplicados, pero no elimina los controles 4 u 8; por eso el resultado es 1/8 y no 5/8. Las referencias de línea corresponden a VCX `c9310cac859e1e42ea3f5fbd1cad458838308155`, la revisión base de esta captura.
+
 **Límites:**
 
 - La procedencia es una afirmación del caller; Brix no la recomputa. El consumidor todavía debe calcularla y comprobar que motor/política no cambien durante la corrida.

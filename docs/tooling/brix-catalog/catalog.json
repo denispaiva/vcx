@@ -2,7 +2,10 @@
   {
     "id": "image-intake",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/image-intake/cli.mjs",
@@ -32,7 +35,10 @@
   {
     "id": "tool-score",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/scoring/engine.mjs",
@@ -80,7 +86,10 @@
   {
     "id": "spec-generator",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/src/commands/idea.js"
@@ -102,7 +111,10 @@
   {
     "id": "graduate",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/src/commands/graduate.js"
@@ -124,7 +136,10 @@
   {
     "id": "ci",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/src/commands/ci.js"
@@ -146,7 +161,10 @@
   {
     "id": "finops-validate",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/finops/engine.mjs",
@@ -174,7 +192,10 @@
   {
     "id": "seeding",
     "kind": "cli",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "packages/cli/bin/brix.js",
       "packages/cli/seeding/engine.mjs",
@@ -207,7 +228,10 @@
   {
     "id": "brix-image-intake",
     "kind": "skill",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       ".agents/skills/brix-image-intake/SKILL.md",
       ".agents/skills/brix-image-intake/PROVENANCE.md"
@@ -231,7 +255,10 @@
   {
     "id": "brix-killer-questions",
     "kind": "skill",
-    "status": "candidate",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "candidate",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       ".agents/skills/brix-killer-questions/SKILL.md",
       ".agents/skills/brix-killer-questions/PROVENANCE.md",
@@ -257,10 +284,14 @@
   {
     "id": "brix-llm-council",
     "kind": "skill",
-    "status": "implemented",
+    "implementationStatus": "implemented",
+    "lifecycleStatus": "active",
+    "evaluationStatus": "evaluated",
+    "adoptionStatus": "approved_with_exception",
     "sourcePaths": [
       ".agents/skills/brix-llm-council/SKILL.md",
-      ".agents/skills/brix-llm-council/PROVENANCE.md"
+      ".agents/skills/brix-llm-council/PROVENANCE.md",
+      ".agents/skills/brix-llm-council/agents/openai.yaml"
     ],
     "publicEntryPoints": [
       "brix-llm-council"
@@ -292,7 +323,10 @@
   {
     "id": "idea-intake",
     "kind": "documented_target",
-    "status": "documented_target",
+    "implementationStatus": "documented_target",
+    "lifecycleStatus": "candidate",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "docs/commands.md",
       "docs/idea-intake.md"
@@ -316,7 +350,10 @@
   {
     "id": "council-by-file",
     "kind": "documented_target",
-    "status": "documented_target",
+    "implementationStatus": "documented_target",
+    "lifecycleStatus": "candidate",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "docs/commands.md",
       "docs/idea-intake.md"
@@ -339,7 +376,10 @@
   {
     "id": "reference-architecture-cost-base",
     "kind": "documented_target",
-    "status": "documented_target",
+    "implementationStatus": "documented_target",
+    "lifecycleStatus": "candidate",
+    "evaluationStatus": "not_evaluated",
+    "adoptionStatus": "not_decided",
     "sourcePaths": [
       "docs/reference-architecture.md"
     ],

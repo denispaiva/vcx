@@ -3,6 +3,10 @@
 /solera/
 .DS_Store
 
+# Cachés locales de Python; son derivados regenerables y no forman parte de los artefactos documentales.
+__pycache__/
+*.py[cod]
+
 # Cellar es un repositorio propio (denispaiva/cellar) con checkout en cellar/; VCX-D059.
 /cellar/
 

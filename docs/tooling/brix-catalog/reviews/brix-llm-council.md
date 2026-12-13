@@ -80,7 +80,7 @@ Esta cadena prueba consumo y consecuencia, pero no conserva la revisión de Brix
 | Invocaciones de evaluación | 11 en fixture inyectado + 5 en fixture con fallo; repetición idéntica rechazada con 0 | La evaluación agrega 16 invocaciones, no uso |
 | Total documentado | 38 invocaciones entre uso y evaluación | No mezclar con adopción: solo 22 fueron usos reales reconstruidos |
 | Fallos/parciales en usos reales | 0 de 2 corridas | Muestra demasiado pequeña para estimar confiabilidad |
-| Fallos/parciales en evaluación | 1 parcial de 3 corridas iniciadas; cancelación antes de la primera respuesta del asiento fallido | Prueba preservación temprana, no recuperación de un fallo a mitad de salida |
+| Fallos/parciales en evaluación | 1 parcial de 2 corridas de evaluación iniciadas; cancelación antes de la primera respuesta del asiento fallido | Prueba preservación temprana, no recuperación de un fallo a mitad de salida; el uso histórico completo no integra este denominador |
 | Reintentos | 0 automáticos; una repetición exacta fue bloqueada | El guard evita duplicar la corrida completa observada |
 | Diversidad histórica | Haiku, Sonnet y Opus 5.5; todos Claude | Tres clases, una familia; no independencia entre proveedores |
 | Diversidad secundaria | Un modelo/familia OpenAI para los 11 asientos | Personas distintas no son modelos distintos |
