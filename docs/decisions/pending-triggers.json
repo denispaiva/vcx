@@ -358,8 +358,15 @@
           "at": "2026-12-13",
           "event": "desbloqueado",
           "evidence": "solera#138 y solera#140 integrados; PR abierto: solera#144"
+        },
+        {
+          "at": "2026-12-13",
+          "event": "cerrado",
+          "evidence": "solera#144 integrado (c2a50cd); revisión independiente favorable; catalog-check sin deriva"
         }
-      ]
+      ],
+      "status": "closed",
+      "verification": "Cerrado el 2026-12-13: solera#144 integrado (c2a50cd). En main de solera, claude-code/frontier recomienda claude-opus-5-5 con claude-fable-5-2 como alternativa de escalamiento, codex/balanced es gpt-6.1-terra, y catalog-check.mjs no muestra deriva respecto de vcx@f6581ca"
     },
     {
       "id": "teyst-independent-review-step",
