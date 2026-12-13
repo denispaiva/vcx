@@ -15,6 +15,13 @@ const BROWSER_CANDIDATES = [
 
 const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
+const removeProfile = profileDir => rm(profileDir, {
+  recursive: true,
+  force: true,
+  maxRetries: 20,
+  retryDelay: 50,
+});
+
 function isExecutable(candidate) {
   try {
     accessSync(candidate, constants.X_OK);
@@ -196,7 +203,7 @@ export async function startBrowserSession({
       "about:blank",
     ], { stdio: "ignore" });
   } catch (error) {
-    await rm(profileDir, { recursive: true, force: true });
+    await removeProfile(profileDir);
     throw new Error(`No se pudo iniciar TOOLING_MATRIX_BROWSER (${browserPath}): ${error.message}`, { cause: error });
   }
   let spawnError;
@@ -230,7 +237,7 @@ export async function startBrowserSession({
     try {
       await terminateProcess(browser);
     } finally {
-      await rm(profileDir, { recursive: true, force: true });
+      await removeProfile(profileDir);
     }
     throw error;
   }
@@ -260,7 +267,7 @@ export async function startBrowserSession({
       try {
         await terminateProcess(browser);
       } finally {
-        await rm(profileDir, { recursive: true, force: true });
+        await removeProfile(profileDir);
       }
     },
   };
