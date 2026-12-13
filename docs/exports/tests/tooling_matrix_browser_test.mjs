@@ -94,8 +94,8 @@ test("shows rejected evaluation data without inventing vigency", { concurrency: 
   await withMatrix(async session => {
     const result = await session.evaluate(`(() => {
       document.querySelector('[data-view="catalogue"]').click();
-      const target = DATA.items.find(item => item.eval?.status === 'rejected' && item.name === item.id);
-      const tile = [...document.querySelectorAll('#homes button.tile')].find(button => button.querySelector('.name')?.textContent.trim() === target.name);
+      const target = DATA.items.find(item => item.eval?.status === 'rejected');
+      const tile = document.querySelector('#homes button.tile[data-item-id="' + CSS.escape(target.id) + '"]');
       tile.click();
       return {
         open: document.querySelector('#dlg').open,
@@ -115,10 +115,10 @@ test("distinguishes an unevaluated tool from a non-evaluable capability", { conc
     const result = await session.evaluate(`(() => {
       document.querySelector('[data-view="catalogue"]').click();
       const clickItem = target => {
-        const tile = [...document.querySelectorAll('#homes button.tile')].find(button => button.querySelector('.name')?.textContent.trim() === target.name);
+        const tile = document.querySelector('#homes button.tile[data-item-id="' + CSS.escape(target.id) + '"]');
         tile.click();
       };
-      const unevaluated = DATA.items.find(item => item.eval === null && item.name === item.id);
+      const unevaluated = DATA.items.find(item => item.eval === null);
       clickItem(unevaluated);
       const unevaluatedText = document.querySelector('#dlg-sub .evalbox')?.textContent.replace(/\\s+/g, ' ').trim();
       document.querySelector('#dlg-close').click();
@@ -150,7 +150,7 @@ test("renders only repository-contained or HTTPS evidence links", { concurrency:
     const links = await session.evaluate(`(() => {
       document.querySelector('[data-view="catalogue"]').click();
       const target = DATA.items.find(item => item.evidence?.some(link => link.external));
-      const tile = [...document.querySelectorAll('#homes button.tile')].find(button => button.querySelector('.name')?.textContent.trim() === target.name);
+      const tile = document.querySelector('#homes button.tile[data-item-id="' + CSS.escape(target.id) + '"]');
       tile.click();
       return [...document.querySelectorAll('#dlg a')].map(anchor => ({ href: anchor.href, rel: anchor.rel }));
     })()`);

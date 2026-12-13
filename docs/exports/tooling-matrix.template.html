@@ -335,6 +335,7 @@ document.getElementById("dlg").addEventListener("click", e => { if (e.target.id 
 
 function tile(it, attentionKey){
   const b = document.createElement("button");
+  b.dataset.itemId = it.id;
   const best = it.uses.map(u => u.state).sort((a, c) => rank(a) - rank(c))[0];
   b.className = `tile b-${cls(best)}${best === "Rechazado" ? " rejected" : ""}`;
   b.setAttribute("aria-haspopup", "dialog");
