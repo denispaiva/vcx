@@ -7,7 +7,10 @@ import { findBrowser, startBrowserSession } from "./browser_session.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(HERE, "../../..");
-const MATRIX_URL = pathToFileURL(path.join(REPOSITORY_ROOT, "docs/exports/tooling-matrix.html")).href;
+const MATRIX_PATH = process.env.TOOLING_MATRIX_HTML
+  ? path.resolve(process.env.TOOLING_MATRIX_HTML)
+  : path.join(REPOSITORY_ROOT, "docs/exports/tooling-matrix.html");
+const MATRIX_URL = pathToFileURL(MATRIX_PATH).href;
 const REPOSITORY_URL = pathToFileURL(`${REPOSITORY_ROOT}${path.sep}`).href;
 const BROWSER_PATH = findBrowser(process.env);
 
@@ -49,6 +52,18 @@ test("switches between the decision and catalogue views", { concurrency: false }
     assert.equal(catalogue.decisions, "false");
     assert.equal(catalogue.catalogue, "true");
     assert.ok(catalogue.groups > 0);
+
+    const decisionsAgain = await session.evaluate(`(() => {
+      document.querySelector('[data-view="decisions"]').click();
+      return {
+        decisions: document.querySelector('[data-view="decisions"]').getAttribute('aria-pressed'),
+        catalogue: document.querySelector('[data-view="catalogue"]').getAttribute('aria-pressed'),
+        metrics: document.querySelectorAll('#summary button.metric').length
+      };
+    })()`);
+    assert.equal(decisionsAgain.decisions, "true");
+    assert.equal(decisionsAgain.catalogue, "false");
+    assert.ok(decisionsAgain.metrics > 0);
   });
 });
 
@@ -97,16 +112,32 @@ test("shows rejected evaluation data without inventing vigency", { concurrency: 
       const target = DATA.items.find(item => item.eval?.status === 'rejected');
       const tile = document.querySelector('#homes button.tile[data-item-id="' + CSS.escape(target.id) + '"]');
       tile.click();
+      const rows = Object.fromEntries([...document.querySelectorAll('#dlg-sub .evalbox > div')].map(row => {
+        const label = row.firstElementChild.textContent.trim();
+        return [label, row.textContent.slice(label.length).replace(/\\s+/g, ' ').trim()];
+      }));
       return {
         open: document.querySelector('#dlg').open,
-        text: document.querySelector('#dlg-sub .evalbox').textContent.replace(/\\s+/g, ' ').trim()
+        evaluation: target.eval,
+        rows
       };
     })()`);
     assert.equal(result.open, true);
-    for (const label of ["Decisión", "Rechazada", "Decidida", "Puntaje", "Riesgo", "Confianza", "Fuente"]) {
-      assert.match(result.text, new RegExp(label, "u"));
-    }
-    assert.doesNotMatch(result.text, /Vigencia/u);
+    const formatDate = value => value ? value.split("-").reverse().join("-") : "—";
+    const levels = { low: "Bajo", medium: "Medio", high: "Alto" };
+    const sources = {
+      vcx: "VCX · brix/tooling/evaluations/",
+      precursor: "Precursor · ../blends/vc/framework/.tooling/evaluations/",
+    };
+    assert.equal(result.rows.Decisión, "Rechazada");
+    assert.equal(result.rows.Decidida, formatDate(result.evaluation.decidedAt));
+    assert.equal(result.rows["Revisar el"], formatDate(result.evaluation.reviewAt));
+    assert.equal(result.rows["Evaluación vence"], formatDate(result.evaluation.expiresAt));
+    assert.equal(result.rows.Puntaje, String(result.evaluation.score));
+    assert.equal(result.rows.Riesgo, levels[result.evaluation.risk]);
+    assert.equal(result.rows.Confianza, levels[result.evaluation.confidence]);
+    assert.equal(result.rows.Fuente, sources[result.evaluation.source]);
+    assert.equal(result.rows.Vigencia, undefined);
   });
 });
 
@@ -157,7 +188,11 @@ test("renders only repository-contained or HTTPS evidence links", { concurrency:
     assert.ok(links.length > 0);
     assert.ok(links.some(link => link.href.startsWith("https:")));
     for (const link of links) {
-      if (link.href.startsWith("https:")) assert.match(link.rel, /(?:^|\s)noopener(?:\s|$)/u);
+      if (link.href.startsWith("https:")) {
+        const rel = new Set(link.rel.split(/\s+/u));
+        assert.equal(rel.has("noopener"), true);
+        assert.equal(rel.has("noreferrer"), true);
+      }
       else assert.ok(link.href.startsWith(REPOSITORY_URL), `Enlace fuera del repositorio: ${link.href}`);
     }
   });

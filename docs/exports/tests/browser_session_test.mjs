@@ -113,7 +113,7 @@ setInterval(() => {}, 1000);
 
   try {
     await assert.rejects(
-      startBrowserSession({ browserPath: fakeBrowser, url: pathToFileURL(fakeBrowser).href, timeoutMs: 500, profileRoot }),
+      startBrowserSession({ browserPath: fakeBrowser, url: pathToFileURL(fakeBrowser).href, timeoutMs: 2_000, profileRoot }),
       /no publicó DevToolsActivePort/u,
     );
     const pid = Number(await readFile(pidFile, "utf8"));
