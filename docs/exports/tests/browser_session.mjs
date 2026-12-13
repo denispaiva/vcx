@@ -112,17 +112,17 @@ async function connect(url, timeoutMs) {
   return new CdpConnection(socket);
 }
 
-async function waitUntilReady(connection, timeoutMs) {
+async function waitUntilReady(connection, url, timeoutMs) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const response = await connection.send("Runtime.evaluate", {
-      expression: "document.readyState",
+      expression: "({ readyState: document.readyState, href: location.href })",
       returnByValue: true,
     });
-    if (response.result.value === "complete") return;
+    if (response.result.value?.readyState === "complete" && response.result.value.href === url) return;
     await delay(25);
   }
-  throw new Error(`La página no terminó de cargar en ${timeoutMs} ms.`);
+  throw new Error(`La página ${url} no terminó de cargar en ${timeoutMs} ms.`);
 }
 
 export async function startBrowserSession({ browserPath = findBrowser(), url, timeoutMs = 10_000 }) {
@@ -148,12 +148,14 @@ export async function startBrowserSession({ browserPath = findBrowser(), url, ti
 
   try {
     const { port } = await waitForDevTools(profileDir, browser, timeoutMs);
-    const response = await fetch(`http://127.0.0.1:${port}/json/new?${encodeURIComponent(url)}`, { method: "PUT" });
+    const response = await fetch(`http://127.0.0.1:${port}/json/new?about%3Ablank`, { method: "PUT" });
     if (!response.ok) throw new Error(`CDP no creó la pestaña: HTTP ${response.status}.`);
     const target = await response.json();
     connection = await connect(target.webSocketDebuggerUrl, timeoutMs);
     await connection.send("Runtime.enable");
-    await waitUntilReady(connection, timeoutMs);
+    await connection.send("Page.enable");
+    await connection.send("Page.navigate", { url });
+    await waitUntilReady(connection, url, timeoutMs);
   } catch (error) {
     connection?.close();
     await terminateProcess(browser);
