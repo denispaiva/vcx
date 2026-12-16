@@ -54,6 +54,6 @@ El rollback de la primera etapa consiste en dejar de invocar Cuvée y volver a l
 
 ## Estado
 
-El núcleo v1 está implementado y verificado en [Brix PR 13](https://github.com/denispaiva/brix/pull/13), revisión remota `b516e1732000cc0e1f2bd1a2ff303808999d3a7f`, sin integrar. La revisión local equivalente fue `eac86e7763dcf795ce4bd6069b20f0828970f18f`; los SHA difieren porque la publicación se realizó mediante la interfaz soportada de GitHub ante la falta de permiso de escritura de la cuenta activa de `gh`, pero ambos árboles son `0c88e1cffbe0ea9258b6d4d6110a59d0bb14f63b`.
+El núcleo v1 está implementado y verificado en [Brix PR 13](https://github.com/denispaiva/brix/pull/13), revisión remota `82818b0a424d35c0e049792f1a3e680c11bd3b2a`, sin integrar. La revisión local equivalente fue `eac86e7763dcf795ce4bd6069b20f0828970f18f`; los SHA difieren porque la publicación se realizó mediante la interfaz soportada de GitHub ante la falta de permiso de escritura de la cuenta activa de `gh`. Se restauró en un segundo commit el modo ejecutable que esa publicación había normalizado y se comprobó que ambos árboles finales son `efe3c7aac959ce3df892e5d3294e579196b37987`.
 
 Esta ficha registra la arquitectura acordada y la revisión evaluada; no declara telemetría disponible, integración activa ni eficacia productiva del balanceo. El [informe de cierre](../superpowers/reports/2026-12-15-cuvee-v1.md) clasifica cada parte como `IMPLEMENTED`, `VERIFIED`, `ACTIVE`, `PARTIAL`, `BLOCKED` o `NOT_AVAILABLE`, con evidencia.
