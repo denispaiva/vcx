@@ -412,6 +412,38 @@
           "evidence": "pedido del Owner en el chat de Claude Code ante «¿Abro el PR del punto 1?»"
         }
       ]
+    },
+    {
+      "id": "ci-evidence-keychain-incident",
+      "decision": "VCX-D087",
+      "severity": "alta",
+      "authority": "A2",
+      "owner": "solera",
+      "origin": "Crianza, hallazgo operativo",
+      "fingerprint": "ci-evidence:keychain:partition-autolock:2026-12-18",
+      "evidenceRevision": "2026-12-18",
+      "reviewAt": "2027-01-15",
+      "title": "Incidente de ci-evidence: tres días y cinco iteraciones de código por una causa de configuración del llavero",
+      "action": "del 16 al 18/12/2026 no se publicó el check obligatorio. Hipótesis descartadas: ACL de aplicación, código del lector, formato de la clave. Causa efectiva: partición `apple:` sin `teamid:` (comprobada) y bloqueo automático a los 300 s (inferida). Resuelto en 60 minutos al inspeccionar metadatos. Desvíos autorizados por el Owner: `publish --pr` en lugar de `publish-exclusive`, `launchctl bootstrap` en lugar de `restore`, merge de solera-teyst#640 por API. Decidir si se adoptan las prácticas propuestas para el AGENTS.md de Solera.",
+      "closure": "el Owner adopta o descarta las prácticas, solera#203 queda integrado e instalado, y se observa una publicación automática desde launchd.",
+      "status": "open",
+      "detectedAt": "2026-12-19"
+    },
+    {
+      "id": "barenboim-family-switch-stalled-iterations",
+      "decision": "VCX-D087",
+      "severity": "baja",
+      "authority": "A2",
+      "owner": "blends",
+      "origin": "Crianza, hipótesis del Owner",
+      "fingerprint": "barenboim:family-switch:stalled-iterations:2026-12-19",
+      "evidenceRevision": "2026-12-19",
+      "reviewAt": "2027-01-15",
+      "title": "Evaluar si Barenboim recomienda otra familia de modelo tras dos iteraciones sin evidencia causal nueva",
+      "action": "consultivo, sin orquestación. Un solo caso, con cuatro variables juntas: otra familia, contexto limpio, solo lectura y mandato de diagnóstico. Registrar en el próximo incidente con dos iteraciones sin avance cuál se cambió y qué resultó.",
+      "closure": "dos casos permiten separar el efecto de la familia, o el Owner lo descarta porque el diagnóstico independiente alcanza.",
+      "status": "open",
+      "detectedAt": "2026-12-19"
     }
   ]
 }
