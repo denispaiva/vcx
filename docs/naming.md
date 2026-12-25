@@ -30,6 +30,24 @@ Al elegir la etiqueta de una actividad de la [matriz de tooling](architecture/to
 
 Los significados agregados se redactaron en esta sesión; su verificación en fuentes enológicas sigue pendiente, conforme al paso 3 de la selección. Las coincidencias no autorizan reutilizar, renombrar ni fusionar identidades existentes.
 
+### Ampliación del 2026-12-25: formatos de botella
+
+El usuario propuso como fuente el artículo [«Botellas de vino, ¿el tamaño importa?»](https://lamanchawines.com/botellas-de-vino-el-tamano-importa/) de la D.O. La Mancha (2021) y, tras revisar la selección, respondió «Sí, agrégalos». Los acepta como candidatos, no como nombres asignados. Esta familia sirve sobre todo para expresar escala o capacidad.
+
+El artículo es el origen de la idea, no la referencia de los datos: atribuye 40 L a Melquisedec y 4,5 L a Jeroboam en espumosos. Las capacidades de la tabla se contrastaron el 2026-12-25 con resúmenes de búsqueda de [Decanter](https://www.decanter.com/learn/wine-bottle-sizes-methuselah-vs-balthazar-440193/), [Vinetur](https://www.vinetur.com/es/2016060924252/cuantos-tamanos-de-botellas-de-vino-existen.html) y [Drinkstuff](https://www.drinkstuff.com/glossary/jennie/), salvo la de Piccolo, que procede solo del artículo. No se consultó una norma oficial.
+
+| Término | En el glosario de origen | Capacidad | Función que sugiere | Reservas y coincidencias conocidas |
+|---|---|---|---|---|
+| Piccolo (o Split) | No; se agrega | 0,187 L | Versión mínima o prueba rápida | Ninguna conocida |
+| Jennie | No; se agrega | 0,5 L; se usa sobre todo para vinos dulces | Versión compacta y completa | Origen del nombre sin confirmar; suena a nombre de persona; existe la marca So Jennie, de espumosos sin alcohol |
+| Magnum | No; se agrega | 1,5 L | Versión ampliada | Nombre muy usado por otras marcas |
+| Jeroboam | No; se agrega | 3 L en Champagne y Borgoña; 5 L en Burdeos, antes 4,5 L | Escala intermedia | Capacidad ambigua según la región |
+| Matusalén | No; se agrega | 6 L | Archivo o conservación a largo plazo | En Burdeos el formato de 6 L se llama Imperial |
+| Baltasar | Sí, como `Balthazar` | 12 L | Gran escala | Variante ortográfica, no una entrada distinta |
+| Nabucodonosor | No; se agrega | 15 L | Escala máxima | Largo para un identificador técnico |
+
+Salmanazar y Melquisedec pertenecen a la misma familia y ya identifican proyectos; su significado está en las [referencias de este documento](#referencias-de-este-documento).
+
 ## Convención
 
 **Clientes de VCF.** Usar `Customer` para la entidad que representa a una persona u organización que utiliza el marco y controla sus datos. Usar `Customers/` para la carpeta que agrupa los entornos de clientes. La ruta de referencia es `~/VCF/Customers/<customer>/`. En textos para personas, escribir «cliente» o «clientes» y conservar la grafía técnica cuando se cite una ruta.
@@ -64,6 +82,8 @@ Las asociaciones conceptuales explican los nombres y no atribuyen una intención
 | **Teyst** | Evoca la degustación, en inglés *taste*. | Permite organizar degustaciones de vino a ciegas en grupo. |
 | **Solera** | Sistema de crianza que incorpora vino joven a partidas anteriores. | Reúne las iniciativas y proyectos del portfolio en una instancia de Cellar. |
 | **Assemblage** | Ensamblaje de vinos. | Agrupa los proyectos relacionados con el vino dentro de Solera. |
+| **Salmanazar** | Botella de 9 L, equivalente a 12 estándar, que lleva el nombre de un rey asirio. | Permite gestionar la cava personal: existencias, datos de los vinos y notas propias. |
+| **Melquisedec** | Botella de 30 L, equivalente a 40 estándar, que lleva el nombre de un sacerdote y rey bíblico. | Mantiene el catálogo maestro de vinos y permite explorar sus semejanzas. |
 | **Council** | Consejo que reúne varias perspectivas. | Contrasta evaluaciones de distintos modelos para orientar una decisión. |
 
 ## Selección propuesta
