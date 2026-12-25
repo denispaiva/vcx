@@ -1,4 +1,6 @@
-# Registro de decisiones de VCX
+# Registro de decisiones de VCF
+
+**Identidad vigente.** **VCF (Vibe Coding Framework)** es la raíz del entorno. **Tintum App** es un cliente de VCF, identificado como `Tintum` en los ejemplos. Su marca es **tintum.app**. Los identificadores históricos conservan el prefijo `VCX-`. Véase la [decisión de identidad](#identidad-vigente-de-vcf).
 
 Fuente editable de decisiones y pendientes del diseño. Fecha inicial: 2026-10-30. Los IDs identifican asuntos; su presencia no significa aprobación.
 
@@ -221,3 +223,44 @@ Los pendientes de esta tabla son de diseño; no reemplazan el backlog operativo 
 Los [antecedentes históricos](../sources.md) conservan las propuestas y decisiones de origen. El [reporte de ejecución](../superpowers/reports/2026-10-30-vcx-foundation.md) registra la instrumentación documental realizada.
 
 La [correspondencia del primer recorrido](../architecture/current-system-mapping.md) contrasta decisiones aprobadas del kernel y estado observado en el sistema existente. Esa clasificación no cierra VCX-D011: cambiar los destinos o controles aprobados sigue requiriendo conciliación expresa.
+
+## VCX-D029 Precisión sobre el nombre comercial
+
+Antecedente sustituido por la [identidad vigente de VCF](#identidad-vigente-de-vcf).
+
+El 22 de diciembre de 2026, el Owner aclaró en la conversación de arquitectura de Pruina que **VCX es el nombre comercial del VibeOS que construimos**. Un VibeOS es el concepto de sistema operativo para el *vibe coding*. VCX (*Vibe Coding for X projects*) identifica la realización concreta.
+
+Esta precisión sustituye la atribución de marca a VibeOS en la formulación histórica de VCX-D029. Se conservan el reparto de responsabilidades, la independencia de los productos y la función organizativa de la raíz según VCX-D024.
+
+## Identidad vigente de VCF
+
+**VCX-D029 · Actualización del 22 de diciembre de 2026.** El Owner decidió en la conversación sobre la arquitectura de recursos adoptar **VCF (Vibe Coding Framework)** como categoría conceptual y nombre comercial. La interpretación inicial de tintum.app como marca paraguas de VCF queda sustituida por la [jerarquía de clientes](#jerarquía-de-clientes). El nombre actual en la presentación pública es VCX hasta que se publique el cambio. Su misión es coordinar a personas y agentes de IA para desarrollar proyectos con métodos, herramientas y responsabilidades compartidas.
+
+La documentación adopta VCF en lugar de VCX y VibeOS para referirse al marco. Las citas y decisiones previas conservan su redacción como evidencia histórica. Se mantienen el reparto de responsabilidades y la independencia de los productos acordada en VCX-D024. Las rutas, los identificadores y los enlaces existentes mantienen su forma técnica. La actualización documental no cambia los sitios publicados.
+
+### Alcance de Pruina
+
+El 22 de diciembre de 2026, el Owner incluyó el gobierno de la jerarquía de carpetas en la misión de Pruina, la capa de recursos no IA cuyo nombre evoca la película protectora de la uva. Le corresponde distinguir dónde reside el trabajo, quién lo custodia y cuándo puede retirarse. El [diseño de carpetas](../architecture/resource-stewardship.md#jerarquía-de-carpetas) es una propuesta. En esta revisión el Owner limitó la purga a la documentación y a los duplicados de la entrega, con el disco en diagnóstico.
+
+**Antecedente sustituido · 22 de diciembre de 2026.** Usar `~/TintumApp/VCF/` como raíz local del marco bajo la marca tintum.app. La ruta operativa continúa en `~/VibeCoding/vcx/`. La propuesta anterior queda descartada como raíz de instalación.
+
+**Prioridad del Owner · Portabilidad.** VCF debe poder desplegarse automáticamente en otro equipo físico mediante asistentes. El [diseño propuesto](../architecture/resource-stewardship.md#despliegue-guiado-en-otro-equipo-físico) sustituye la propuesta inicial de alojar el trabajo dentro del marco por la separación indicada a continuación. La implementación y las pruebas físicas quedan pendientes. Se mantiene la independencia de los componentes.
+
+### Independencia del producto y de los datos del cliente
+
+**Decisión de diseño del Owner · 22 de diciembre de 2026.** Separar la distribución de VCF de los portfolios, configuración y trabajo del cliente. Un cliente puede gestionar varios portfolios, cada uno con múltiples productos que colaboran mediante contratos explícitos. La portabilidad abarca el conjunto, sus relaciones verificables y la recuperación selectiva de productos. El cliente conserva sus datos al retirar VCF.
+
+La [estructura objetivo](../architecture/resource-stewardship.md#jerarquía-de-carpetas) actualiza el alcance local de VCX-D036, VCX-D053 y VCX-D057. Cada portfolio conserva su propia instancia y contexto. El directorio de instalación deja de determinar el portfolio y la ubicación de sus repositorios. Se conservan las identidades remotas y la naturaleza lógica de las agrupaciones de VCX-D050. Esta decisión documental no ejecuta ni autoriza movimientos, borrados o publicaciones.
+
+### Jerarquía de clientes
+
+El Owner aclaró el 22 de diciembre de 2026 que VCF es la raíz y Tintum App es un cliente con varios portfolios. Teyst reúne los productos vinculados a las catas de vino y Hero corresponde a la web institucional. Esta precisión actualiza la interpretación de VCX-D061 para el marco. La marca y la firma de Tintum siguen identificando los productos de ese cliente. No se modifican los sitios publicados.
+
+La [disposición física propuesta](../architecture/resource-stewardship.md#jerarquía-de-carpetas) separa el software reemplazable de los datos de cada cliente. Solera conserva por ahora su historial y ubicación de origen. La distribución de su información común entre portfolios exige revisar titularidad y referencias antes de cualquier migración. No se autoriza mover datos ni renombrar repositorios.
+
+
+**Convención adoptada por el Owner.** La entidad técnica es `Customer` y la carpeta de clientes es `Customers/`. En la documentación en español se usa «cliente». El entorno de Tintum se representa como `~/VCF/Customers/Tintum/`. El cambio de nomenclatura es documental y conserva los nombres de los repositorios existentes.
+
+## Autoridad del cliente sobre CI/CD
+
+Por decisión del PO, cada cliente fija el alcance por portfolio o producto, plataformas, runners, etapas, ambientes y scaffolding. El marco registra esa decisión.

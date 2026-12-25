@@ -162,3 +162,7 @@ Cuando una herramienta se rechaza por su evaluación y otra cubre la misma capac
 ## Destino previsto
 
 Esta tabla es transitoria, según VCX-D028. Al preparar los repositorios independientes, la relación con la fase pasa al inventario como dato de cada herramienta, por ejemplo un campo `phases`, junto con las capacidades que la usan, y esta matriz se convierte en una vista generada. El dueño de la vista corresponde a la [matriz de responsabilidades](responsibility-matrix.md): Brix mantiene el catálogo, Blends define las fases del tramo de idea y del método, Cellar define las de conducción y conserva la configuración de cada instancia. Ese cambio requiere escribir en el precursor o en los nuevos repositorios y un alcance explícito; no lo autoriza este documento.
+
+## Interpretación en VCF
+
+VCF (Vibe Coding Framework) coordina el trabajo con agentes. La firma «powered by VCX» y los campos de atribución VCX conservan su valor histórico y técnico. La matriz registra herramientas y compatibilidad. El [catálogo](product-capabilities.md) define las capacidades.

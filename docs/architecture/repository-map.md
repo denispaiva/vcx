@@ -1,5 +1,13 @@
 # Mapa de archivos y preparación de repositorios
 
+## Inventario histórico de VCX
+
+Ver el [destino propuesto](resource-stewardship.md).
+
+Corte de referencia del 25 de diciembre de 2026, revisión 487d0e6. Las mediciones conservan sus fechas originales.
+
+> A continuación se conserva el antecedente histórico.
+
 Fecha inicial: 2026-10-30. Reformulación: 2026-10-31. Estado: secuencia documental acordada mediante VCX-D026. El 2026-10-31 se autorizó ejecutar únicamente el [commit base raíz](../superpowers/plans/2026-10-31-root-baseline-scope.md): el commit base es `f47c71f`, del 2026-10-31, con 39 documentos, y su recuperación se verificó el 2026-11-01 según el [reporte](../superpowers/reports/2026-11-01-root-baseline-verification.md). No se aplicaron exclusiones, movieron documentos ni ejecutaron migraciones. VCX-D030, ratificada el 2026-11-01, fija el [destino de las decisiones durante la transición](#destino-de-las-decisiones-durante-la-transición) y la colocación anticipada de un clon de autoría; VCX-D032, ratificada el mismo día, enmienda VCX-D026 y cambia qué es el precursor después de la migración.
 
 La topología estable está en VCX-D025 y su transición y continuidad de Blends en VCX-D026 del [registro de decisiones](../decisions/README.md). Este mapa identifica las superficies actuales, sus destinos y la secuencia propuesta; no duplica la definición de contratos o principios.
