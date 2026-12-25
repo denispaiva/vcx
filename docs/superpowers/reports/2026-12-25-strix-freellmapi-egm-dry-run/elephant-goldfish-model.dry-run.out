@@ -1,0 +1,45 @@
+═══════════════════════════════════════════════════════════════
+  EVALUACIÓN DE TOOLING · elephant-goldfish-model (plugin)
+  github.com/google/elephant-goldfish-model · evaluado 2026-12-25
+═══════════════════════════════════════════════════════════════
+
+  SCORE GENERAL         76.1 / 100
+  CONFIANZA             high (94)
+  NIVEL DE RIESGO        medium
+  RECOMENDACIÓN BASE     advance
+
+  ── Por factor ──────────────────────────────────────
+  community        75.8
+  maintenance      78.5
+  security         85.5
+  fit              64.8
+  engineering      75.0
+  sustainability   78.0
+
+  ── Riesgo, por ─────────────────────────────────────
+  • localWriteReversible (escritura local reversible)
+
+  ── Fortalezas (subfactores ≥85) ────────────────────
+  • maintenance.activityRecency (96) — Último commit el 2026-12-22.
+  • maintenance.commitContinuity (85) — 95 de los últimos 100 commits son de diciembre; el proyecto empezó en septiembre.
+  • security.vulnerabilityStatus (88) — Sin advisories. El plugin son instrucciones y no trae hooks. No equivale a una auditoría.
+  • security.sourceProvenance (88) — Organización de Google, Apache-2.0. Aclara que no es un producto con soporte oficial.
+  • engineering.documentationQuality (85) — Guías por herramienta y límites declarados.
+  • engineering.dependencySimplicity (95) — Sin dependencias en el modo clásico.
+  • sustainability.portability (85) — Markdown para varias herramientas.
+  • sustainability.reversibility (95) — Se desinstala; deja solo sus reportes.
+
+  ── Preocupaciones (subfactores ≤40 o sin evidencia) ─
+  • fit.observedAdoption — sin evidencia disponible (unavailable)
+  • fit.observedOutcome — sin evidencia disponible (unavailable)
+
+  ── ¿Qué hacer? ─────────────────────────────────────
+  1. CONTINUAR   → activarla (con o sin reservas)
+  2. HOLDEAR     → dejarla pendiente, revisar más adelante
+  3. DESCARTAR   → no avanzar
+═══════════════════════════════════════════════════════════════
+
+(dry-run: no se escribió nada)
+
+score-run en seco: no se escribió nada. Línea que se agregaría (sin formulaVersion ni evaluationSha256):
+{"candidate": "elephant-goldfish-model", "command": "node brix/packages/cli/bin/brix.js tool score evaluate --input docs/superpowers/reports/2026-12-25-strix-freellmapi-egm-dry-run/elephant-goldfish-model.evidence.json --policy brix/packages/cli/scoring/default-scoring-policy.json --output-dir docs/tooling --now 2026-12-25T16:12:25Z", "now": "2026-12-25T16:12:25Z", "brixHead": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66", "cliTree": "af14043fff3fd52228f9090e91823179026be3fe", "policySha256": "ce6e1a319f1f296cdf491fe38dfa32ee08306f9ba6dedcadac21f9cd5ad49161", "formulaVersion": null, "evaluationSha256": null, "previousStatus": null, "operator": "Claude Code (claude-opus-5-6); evaluación en seco solicitada por el usuario"}

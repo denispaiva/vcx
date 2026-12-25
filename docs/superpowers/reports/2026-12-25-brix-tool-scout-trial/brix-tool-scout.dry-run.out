@@ -1,0 +1,50 @@
+═══════════════════════════════════════════════════════════════
+  EVALUACIÓN DE TOOLING · brix-tool-scout (skill)
+  github.com/denispaiva/brix · evaluado 2026-12-25
+═══════════════════════════════════════════════════════════════
+
+  SCORE GENERAL         54.9 / 100
+  CONFIANZA             medium (79)
+  NIVEL DE RIESGO        high
+  RECOMENDACIÓN BASE     do_not_advance
+
+  ── Por factor ──────────────────────────────────────
+  community        6.4
+  maintenance      unavailable
+  security         77.7
+  fit              69.9
+  engineering      50.3
+  sustainability   83.4
+
+  ── Riesgo, por ─────────────────────────────────────
+  • scopedLocalReadOnly (solo lectura local con alcance acotado)
+  • localWriteReversible (escritura local reversible)
+  • networkAccess (acceso a red)
+
+  ── Fortalezas (subfactores ≥85) ────────────────────
+  • security.sourceProvenance (85) — Autoría propia, con antecedente, diseño y diferencias documentados; sin texto copiado del antecedente.
+  • fit.adoptionSimplicity (92) — Un archivo de instrucciones, sin dependencias ni configuración.
+  • engineering.dependencySimplicity (98) — Cero dependencias.
+  • sustainability.reversibility (98) — Se retira borrando la carpeta; no deja configuración.
+
+  ── Preocupaciones (subfactores ≤40 o sin evidencia) ─
+  • maintenance.activityRecency — sin evidencia disponible (unavailable)
+  • maintenance.releaseContinuity — sin evidencia disponible (unavailable)
+  • maintenance.commitContinuity — sin evidencia disponible (unavailable)
+  • maintenance.responseHealth — sin evidencia disponible (unavailable)
+  • security.vulnerabilityStatus — sin evidencia disponible (unavailable)
+  • fit.observedAdoption — sin evidencia disponible (unavailable)
+  • engineering.automatedVerification (25) — Hay un caso preparado que se puede repetir, pero no corre en CI ni verifica resultados de forma automática.
+  • engineering.versioningDiscipline (40) — Fijada por SHA; sin versión propia, etiqueta ni historial de cambios.
+  • engineering.compatibilityEvidence (30) — Probada con un modelo y un entorno; sin evidencia en Codex.
+
+  ── ¿Qué hacer? ─────────────────────────────────────
+  1. CONTINUAR   → activarla (con o sin reservas)
+  2. HOLDEAR     → dejarla pendiente, revisar más adelante
+  3. DESCARTAR   → no avanzar
+═══════════════════════════════════════════════════════════════
+
+(dry-run: no se escribió nada)
+
+score-run en seco: no se escribió nada. Línea que se agregaría (sin formulaVersion ni evaluationSha256):
+{"candidate": "brix-tool-scout", "command": "node brix/packages/cli/bin/brix.js tool score evaluate --input docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/brix-tool-scout.evidence.json --policy brix/packages/cli/scoring/default-scoring-policy.json --output-dir docs/tooling --now 2026-12-25T15:58:13Z", "now": "2026-12-25T15:58:13Z", "brixHead": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66", "cliTree": "af14043fff3fd52228f9090e91823179026be3fe", "policySha256": "ce6e1a319f1f296cdf491fe38dfa32ee08306f9ba6dedcadac21f9cd5ad49161", "formulaVersion": null, "evaluationSha256": null, "previousStatus": null, "operator": "Claude Code (claude-opus-5-6); evaluación en seco solicitada por el usuario"}

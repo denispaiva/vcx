@@ -25,7 +25,7 @@ Un portfolio puede incluir productos con ciclos de versión independientes. El p
 
 Para exportar o recuperar, identificar cada extremo por cliente, portfolio y producto, con su revisión y el contrato usado. Resolver rutas y accesos en destino. Ante una dependencia obligatoria ausente, informar el bloqueo del flujo afectado. Una dependencia opcional ausente limita solo la función indicada. Evitar duplicar contratos en `shared/` o introducir un inventario paralelo cuando ya existan registros de versiones.
 
-El [caso de referencia](resource-stewardship.md#caso-de-referencia) ilustra qué comprobar al reconstruir una biblioteca empaquetada y una relación entre servicios.
+El [caso de referencia](https://github.com/denispaiva/vcx/blob/c2d653305fba5593df7a5b9d223d6f13eca9c7e1/docs/architecture/resource-stewardship.md#caso-de-referencia) ilustra qué comprobar al reconstruir una biblioteca empaquetada y una relación entre servicios.
 
 ## Información que deberá fijar cada interfaz
 

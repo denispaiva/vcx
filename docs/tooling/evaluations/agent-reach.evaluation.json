@@ -1,0 +1,35 @@
+{
+  "candidate": {
+    "id": "agent-reach",
+    "type": "cli",
+    "sourceUrl": "https://github.com/Panniantong/Agent-Reach",
+    "evaluatedRef": "af15a76c4a1debb6246e5d99cef1af0535bd56e3"
+  },
+  "observedAt": "2026-12-25T16:46:34.000Z",
+  "overallScore": 68.34058186475156,
+  "evidenceCoverage": 95,
+  "factorScores": {
+    "community": 84.2570759904244,
+    "maintenance": 82.65,
+    "security": 56.75000000000001,
+    "fit": 47.333333333333336,
+    "engineering": 75.5,
+    "sustainability": 69.5
+  },
+  "formulaVersion": "1.6.0",
+  "confidenceScore": 94,
+  "confidence": "high",
+  "riskLevel": "high",
+  "baselineRecommendation": "advance_with_reservations",
+  "status": "rejected",
+  "sourceEvidence": "../../docs/tooling/evaluations.md#agent-reach",
+  "evidenceInputRef": "docs/tooling/evaluations/agent-reach.evidence.json",
+  "expiresAt": "2027-03-25T16:46:34.000Z",
+  "communityEvidenceNote": null,
+  "humanDecision": {
+    "status": "rejected",
+    "decidedBy": "Denis Paiva",
+    "decidedAt": "2026-12-25T16:46:37.419Z",
+    "rationale": "Decisión de Denis Paiva en el chat de Claude Code del 2026-12-25: «Sí, descartarla». Poco valor agregado frente a lo ya disponible y riesgo para las cuentas en los canales con login. Vale también para el uso limitado a canales públicos (69,5 en seco). Reconsiderar solo ante una necesidad recurrente de leer Reddit o X, con una cuenta separada"
+  }
+}

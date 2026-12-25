@@ -1,0 +1,29 @@
+{
+  "candidate": {
+    "id": "strix",
+    "type": "cli",
+    "sourceUrl": "https://github.com/usestrix/strix",
+    "evaluatedRef": "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+  },
+  "observedAt": "2026-12-25T16:46:42.000Z",
+  "overallScore": 75.33297853181956,
+  "evidenceCoverage": 95,
+  "factorScores": {
+    "community": 85.02739265909781,
+    "maintenance": 89.75,
+    "security": 74.25000000000001,
+    "fit": 64,
+    "engineering": 75.6,
+    "sustainability": 58.75
+  },
+  "formulaVersion": "1.6.0",
+  "confidenceScore": 94,
+  "confidence": "high",
+  "riskLevel": "critical",
+  "baselineRecommendation": "advance",
+  "status": "decision_pending",
+  "sourceEvidence": "../../docs/tooling/evaluations.md#strix",
+  "evidenceInputRef": "docs/tooling/evaluations/strix.evidence.json",
+  "expiresAt": "2027-03-25T16:46:42.000Z",
+  "communityEvidenceNote": null
+}

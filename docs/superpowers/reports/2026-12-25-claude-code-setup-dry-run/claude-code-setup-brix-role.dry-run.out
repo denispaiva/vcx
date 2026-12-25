@@ -1,0 +1,50 @@
+═══════════════════════════════════════════════════════════════
+  EVALUACIÓN DE TOOLING · claude-code-setup-brix-role (plugin)
+  github.com/anthropics/claude-plugins-official · evaluado 2026-12-25
+═══════════════════════════════════════════════════════════════
+
+  SCORE GENERAL         63.3 / 100
+  CONFIANZA             high (97)
+  NIVEL DE RIESGO        high
+  RECOMENDACIÓN BASE     advance_with_reservations
+
+  ── Por factor ──────────────────────────────────────
+  community        79.1
+  maintenance      47.1
+  security         77.0
+  fit              50.3
+  engineering      43.0
+  sustainability   84.8
+
+  ── Riesgo, por ─────────────────────────────────────
+  • scopedLocalReadOnly (solo lectura local con alcance acotado)
+  • networkAccess (acceso a red)
+
+  ── Fortalezas (subfactores ≥85) ────────────────────
+  • security.vulnerabilityStatus (90) — Sin código ejecutable, hooks ni MCP propios; 0 advisories publicados. Refleja ausencia de código, no una auditoría.
+  • security.sourceProvenance (90) — Plugin interno de Anthropic, en su marketplace oficial, con Apache-2.0 en la carpeta.
+  • fit.adoptionSimplicity (90) — Un plugin sin dependencias ni configuración.
+  • engineering.dependencySimplicity (98) — Cero dependencias.
+  • sustainability.costPredictability (92) — Gratuito y Apache-2.0; consume tokens del plan existente. Algunos MCP que recomienda pueden tener costo propio.
+  • sustainability.reversibility (95) — Se desinstala sin dejar configuración propia.
+
+  ── Preocupaciones (subfactores ≤40 o sin evidencia) ─
+  • maintenance.releaseContinuity (25) — Sin releases ni tags; plugin.json declara versión (1.0.0 a 1.0.1).
+  • maintenance.responseHealth (25) — Defectos del plugin reportados desde septiembre siguen abiertos; muestra de issues cerrados del repositorio con mediana superior a 40 días.
+  • fit.incrementalValue (25) — En la prueba, el pedido corto igualó o superó a la skill: mismas ideas centrales y además controles basados en las reglas del proyecto. La skill no aportó la configuración de los hooks y dio un comando de MCP inválido.
+  • fit.observedAdoption — sin evidencia disponible (unavailable)
+  • fit.observedOutcome (40) — Una corrida: produjo un informe utilizable, pero el agente suplió configuración, comando y control de reglas. Muestra de uno, sin evaluador ciego.
+  • engineering.automatedVerification (30) — CI valida estructura y licencias; sin pruebas ni evals de la calidad de las recomendaciones.
+  • engineering.versioningDiscipline (40) — Versión declarada, sin tags ni changelog; el commit de mayo de 2026 cambió contenido sin subir versión.
+  • engineering.compatibilityEvidence (25) — No declara versión mínima de Claude Code y contiene comandos incompatibles con la 2.1.358.
+
+  ── ¿Qué hacer? ─────────────────────────────────────
+  1. CONTINUAR   → activarla (con o sin reservas)
+  2. HOLDEAR     → dejarla pendiente, revisar más adelante
+  3. DESCARTAR   → no avanzar
+═══════════════════════════════════════════════════════════════
+
+(dry-run: no se escribió nada)
+
+score-run en seco: no se escribió nada. Línea que se agregaría (sin formulaVersion ni evaluationSha256):
+{"candidate": "claude-code-setup-brix-role", "command": "node brix/packages/cli/bin/brix.js tool score evaluate --input <scratch>/claude-code-setup-brix-role.evidence.json --policy brix/packages/cli/scoring/default-scoring-policy.json --output-dir docs/tooling --now 2026-12-25T15:38:06Z", "now": "2026-12-25T15:38:06Z", "brixHead": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66", "cliTree": "af14043fff3fd52228f9090e91823179026be3fe", "policySha256": "ce6e1a319f1f296cdf491fe38dfa32ee08306f9ba6dedcadac21f9cd5ad49161", "formulaVersion": null, "evaluationSha256": null, "previousStatus": null, "operator": "Claude Code (claude-opus-5-6); evaluación en seco solicitada por el usuario"}
