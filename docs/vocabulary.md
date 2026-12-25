@@ -1,4 +1,4 @@
-# Vocabulario de VCX
+# Vocabulario de VCF
 
 Fecha: 2026-11-01. Estado: vocabulario de trabajo pedido por el usuario el 2026-11-01 para evitar interpretaciones equivocadas. No crea definiciones nuevas: resume las de sus fuentes y las enlaza. Si una entrada y su fuente difieren, rige la fuente y esta entrada se corrige.
 
@@ -6,7 +6,7 @@ No confundir con el [banco de candidatos de nombres](references/enology-glossary
 
 Cada entrada indica su estado:
 
-- **Vigente:** acordado y aplicado en las fuentes de VCX.
+- **Vigente:** acordado y aplicado en las fuentes de VCF.
 - **D029:** acordado en VCX-D029; las fuentes todavía no se actualizaron, según el [plan de aplicación](superpowers/plans/2026-11-01-product-model-application.md).
 - **Propuesto:** pendiente de aprobación.
 - **Precursor:** describe el sistema existente en `../blends/`, que sigue rigiendo allí hasta conciliar por VCX-D011.
@@ -15,15 +15,18 @@ Cada entrada indica su estado:
 
 | Término | Qué es | Qué no es | Estado y fuente |
 |---|---|---|---|
-| **VCX · VibeOS** | Raíz organizativa y marca del conjunto de productos: «Vibe Coding for X projects» | Un producto, servicio central o dependencia ejecutable | Vigente como raíz (VCX-D024); VibeOS como marca, D029 |
-| **Tintum** | Dominio web y marca comercial paraguas, `tintum.app`: VCX y todo lo que vive debajo forman parte de ella; firma `powered by tintum` | Un producto, otro nombre de VCX o VibeOS, ni el grupo de proyectos de vino (Assemblage) | Vigente (VCX-D061; [recursos](../assets/tintum/README.md)) |
+| **VCF** | *Vibe Coding Framework*. Categoría conceptual y nombre comercial del marco que organiza entornos para distintos clientes. Coordina personas, agentes y recursos para desarrollar proyectos. | Un servicio central o una dependencia de ejecución | [Identidad vigente](decisions/README.md#identidad-vigente-de-vcf) y VCX-D024 |
+| **tintum.app** | Marca de Tintum App, cliente de VCF. Su nombre evoca el color del vino tinto. Firma `powered by tintum` | Un producto, otro nombre de VCF, ni el grupo de proyectos de vino (Assemblage) | Vigente (VCX-D061; [recursos](../assets/tintum/README.md)) |
 | **Producto comercial** | Producto de un proyecto que se ofrece al público bajo Tintum y muestra `powered by tintum`; los productos se enumeran en la lista | Blends, Brix o Cellar | Vigente (VCX-D061; [lista](../assets/tintum/README.md#productos-comerciales)) |
 | **Producto** | Una de las tres piezas reutilizables: Blends, Brix o Cellar. Se versiona, distribuye y evoluciona por separado, en su propio repositorio | Lo que construye un proyecto; para eso ver *producto de un proyecto* | Vigente ([arquitectura](architecture/overview.md#dos-grupos-y-tres-productos), VCX-D025) |
 | **Producto de un proyecto** | Lo que un proyecto construye y entrega a sus usuarios, decidido por su PO | Blends, Brix o Cellar | D029 ([modelo de productos](superpowers/specs/2026-10-31-product-model-design.md)) |
 | **Cellar · producto** | Define la estructura y los mecanismos para custodiar y, desde D029, conducir | Un portfolio concreto | Vigente; conducción, D029 |
 | **Cellar · instancia** | Un portfolio concreto: conserva sus iniciativas, configuración, decisiones y memoria | El producto Cellar ni una carpeta cualquiera | Vigente ([modelo de iniciativa](https://github.com/denispaiva/cellar/blob/main/docs/initiative-model.md#qué-corresponde-a-cada-nivel)) |
-| **Portfolio** | El conjunto de iniciativas que custodia una instancia de Cellar | Todo VCX | Vigente |
-| **Assemblage** | Grupo de proyectos de vino dentro de Solera: Teyst, Pinot Index, Salmanazar y Melquisedec. Identificador técnico `assemblage`; en español, asamblaje: unir vinos distintos en un resultado común | Un producto, un repositorio ni una instancia de Cellar. Tampoco Blends: Blends es el método y Assemblage un grupo de proyectos. Las ideas de Solera fuera de ese grupo, como Terroir, no forman parte | Vigente ([VCX-D050](decisions/README.md)) |
+| **Cliente** (`Customer`) | Persona u organización que controla sus portfolios, configuración y trabajo. Tintum App es un ejemplo. Su espacio local de referencia es `Customers/Tintum/`. | La raíz de VCF | [Diseño objetivo](architecture/resource-stewardship.md#jerarquía-de-carpetas) |
+| **Portfolio** | Unidad de gestión del cliente custodiada por una instancia de Cellar. Puede reunir varias iniciativas y productos interrelacionados. | La instalación del marco o un único repositorio de código | [Modelo objetivo](architecture/resource-stewardship.md#portfolios-con-productos-interrelacionados) |
+| **Producto del cliente** | Resultado de un proyecto del portfolio con identidad, responsable y versiones propias. Puede consumir capacidades de otro producto. | Un componente distribuible del marco | [Interoperabilidad](architecture/interoperability.md#relaciones-entre-productos-del-cliente) |
+| **Datos del cliente** | Portfolios, configuración y trabajo en curso, incluidos borradores y evidencia. | Archivos desechables por estar fuera de Git | [Ciclo de vida](architecture/resource-stewardship.md#jerarquía-de-carpetas) |
+| **Assemblage** | Agrupación lógica de proyectos de vino, hoy en Solera y prevista en el portfolio Teyst de Tintum: Teyst, Pinot Index, Salmanazar y Melquisedec. Identificador técnico `assemblage`; en español, asamblaje: unir vinos distintos en un resultado común | Un producto, un repositorio ni una instancia de Cellar. Tampoco Blends: Blends es el método y Assemblage un grupo de proyectos. Las ideas de Solera fuera de ese grupo, como Terroir, no forman parte | Vigente ([VCX-D050](decisions/README.md)) |
 | **Iniciativa** | Una idea o un proyecto, con una sola identidad durante todo su ciclo | Una propuesta todavía no admitida | Vigente ([modelo de iniciativa](https://github.com/denispaiva/cellar/blob/main/docs/initiative-model.md#estados-y-relaciones)) |
 | **Propuesta** | Lo que se prepara antes del ingreso; queda fuera del portfolio activo hasta la confirmación humana | Una idea registrada | Vigente (VCX-D017, [ingreso](https://github.com/denispaiva/blends/blob/main/docs/idea-intake.md)) |
 | **Idea** | Iniciativa registrada que todavía no se graduó | Un proyecto | Vigente |
@@ -97,9 +100,9 @@ Hay dos clases de roadmap con el mismo formato. El de **cada producto** (Blends,
 
 | Término | Qué es | Qué no es |
 |---|---|---|
-| **Precursor** | El sistema existente en `../blends/`, fuente de consulta y de solo lectura salvo excepción registrada | La carpeta `blends/` de VCX, que contiene documentos objetivo |
+| **Precursor** | El sistema existente en `../blends/`, fuente de consulta y de solo lectura salvo excepción registrada | La carpeta `blends/` de VCF, que contiene documentos objetivo |
 | **Blends Kernel** | Núcleo de gobierno del precursor; retirado como entidad objetivo por VCX-D045, sigue como nombre histórico | Brix. Por eso «kernel» no se usa para Brix: se dice «núcleo de capacidades» |
-| **Tren** | Mecanismo del precursor que integra ramas en `main` | Una regla de VCX |
+| **Tren** | Mecanismo del precursor que integra ramas en `main` | Una regla de VCF |
 | **Clon de autoría** | Checkout del repositorio de Blends que se colocaría en `vcx/blends/` para escribir ramas y decisiones; propuesto en VCX-D030, sin ratificar | El operador: no ejecuta `queue`, trenes ni hooks hasta el corte operativo |
 | **Operador** | El checkout que ejecuta `queue`, trenes y hooks; hoy `../blends` | Un lugar donde escribir decisiones nuevas |
 | **Espejo** | Repositorio separado que recibe una subcarpeta de `blends` exportada con `brix graduate`, sin commits propios; hoy `brix`, `pinot-index` y `teyst-blends` | Una fuente editable; convertirlo en canónico es una decisión de la extracción |
