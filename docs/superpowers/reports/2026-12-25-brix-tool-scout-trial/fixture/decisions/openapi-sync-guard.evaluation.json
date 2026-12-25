@@ -1,0 +1,1 @@
+{"candidate":{"id":"openapi-sync-guard","type":"plugin","evaluatedRef":"v1.2.0"},"status":"rejected","humanDecision":{"status":"rejected","by":"Responsable de prueba","decidedAt":"2026-12-01T12:00:00Z","rationale":"Envía el contenido de las rutas a un servicio externo."},"expiresAt":"2027-03-01T12:00:00Z"}

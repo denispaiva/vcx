@@ -1,0 +1,5 @@
+{"name":"catalogo-de-prueba","updated":"2026-12-20","plugins":[
+{"name":"openapi-sync-guard","type":"plugin","description":"Detecta rutas de Express que faltan en openapi.json y avisa al editar.","source":"https://example.invalid/openapi-sync-guard","ref":"v1.2.0"},
+{"name":"postgres-mcp","type":"mcp","description":"Consultas y esquema de PostgreSQL desde el agente.","source":"https://example.invalid/postgres-mcp","ref":"v3.0.1"},
+{"name":"prettier-on-save","type":"plugin","description":"Formatea con Prettier al editar.","source":"https://example.invalid/prettier-on-save","ref":"v0.9.0"},
+{"name":"fastfix-agent","type":"plugin","description":"Agente de arreglos rápidos.","source":"https://example.invalid/fastfix-agent","ref":"main"}]}
