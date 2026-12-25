@@ -1,5 +1,11 @@
 # Inventario de controles de seguridad y privacidad
 
+## Inventario histórico de VCX
+
+Corte de referencia del 25 de diciembre de 2026, revisión 487d0e6. Las mediciones conservan sus fechas originales.
+
+> A continuación se conserva el antecedente histórico.
+
 Fecha: 2026-11-01. Estado: propuesta. Fuente editable del estado de los controles de seguridad y privacidad que afectan a VCX, a sus productos y al precursor del que provienen. Autorizado como redacción documental el 2026-11-01 en el chat con Claude («Sí, redactar»), tras una evaluación cruzada con otra sesión que convergió en empezar por este inventario antes que por un programa de conformidad. Revisado el mismo día tras una crítica cruzada con otra sesión: se separó ausencia de evidencia de fallo, se corrigió la cobertura atribuida a CI, se agregaron puertas por transición, mediciones con su conclusión admisible, recuperación por corrección y roles de mantenimiento y autoridad por separado. Este documento no activa controles, no asigna autoridad, no modifica el precursor ni autoriza publicación, migración o gasto.
 
 Etiquetas: [H] hecho medido el 2026-11-01 desde esta carpeta, en solo lectura; [D] hecho documentado en una fuente fechada que se enlaza; [P] propuesta.

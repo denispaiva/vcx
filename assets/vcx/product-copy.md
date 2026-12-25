@@ -1,30 +1,36 @@
-# VCX y sus productos · redacción para el sitio público
+> Propuesta editorial VCF sin publicar. La aprobación de la redacción histórica de VCX se limita a aquella versión.
 
-Revisión: 2026-11-11. Estado: redacción y encabezado aprobados por el usuario; integración publicada y verificada el 2026-11-11 ([evidencia](README.md#publicación-verificada)). Destino: hoja de productos de `hello.tintum.app`. Pedido: presentar VCX, Cellar, Blends y Brix con sus isotipos y justificaciones.
+# VCF y sus productos · redacción para el sitio público
+
+**VCF (Vibe Coding Framework)** es la raíz del entorno. **Tintum App** es un cliente de VCF, identificado como `Tintum` en los ejemplos. Su marca es **tintum.app**. VCF reúne métodos, herramientas y reglas de trabajo para que personas y agentes de IA conviertan ideas en proyectos verificables y conserven lo aprendido.
+
+Actualización documental del 22 de diciembre de 2026 para una futura revisión del sitio. La [publicación verificada](README.md#publicación-verificada) corresponde a la versión anterior del 11 de noviembre.
 
 ## Encabezado de Tintum
 
 **Título:** Productos digitales con raíces en el vino.
 
-**Texto:** Experiencias para disfrutarlo y herramientas para crear. Tintum reúne a Teyst, Salmanazar, Pinot Index y la familia VCX: productos con identidad propia y una inspiración compartida.
+**Texto:** Experiencias para disfrutarlo y herramientas para crear. Tintum utiliza VCF para desarrollar productos como Teyst, Salmanazar y Pinot Index.
 
 **Acción:** Explorar los productos.
 
 Este encabezado amplía el actual «Productos digitales para quienes disfrutan el vino» para incluir herramientas de desarrollo sin presentarlas como software de gestión vitivinícola. Su adopción quedó aprobada con esta revisión (VCX-D067).
 
-## VCX
+<a id="vcx"></a>
 
-**Categoría:** Familia de productos para crear software.
+## VCF
+
+**Categoría:** Vibe Coding Framework.
 
 **Título:** De una idea a un proyecto con historia.
 
-**Texto:** Crear software requiere método, herramientas y memoria. VCX reúne a Cellar, Blends y Brix para acompañar ese recorrido: dar forma a las ideas, trabajar con criterios claros y conservar lo aprendido. Tres productos con responsabilidades propias, bajo la marca Tintum.
+**Texto:** Crear software requiere método, herramientas y memoria. VCF reúne a Cellar, Blends y Brix para acompañar ese recorrido: dar forma a las ideas, trabajar con criterios claros y conservar lo aprendido. Tintum App es un cliente del marco.
 
 **Acción:** Conocer la familia → las tres fichas de esta misma página.
 
-**El racimo:** Cada uva conserva su identidad y forma parte de un conjunto. El racimo representa la relación entre los productos de VCX y el potencial de las ideas desde su origen.
+**El racimo:** Cada uva conserva su identidad y forma parte de un conjunto. El racimo representa la relación entre los productos de VCF y el potencial de las ideas desde su origen.
 
-**Texto alternativo del isotipo:** Racimo de uvas violetas sobre fondo ciruela, símbolo de VCX.
+**Texto alternativo del isotipo:** Racimo de uvas violetas sobre fondo ciruela, símbolo de VCF.
 
 ## Cellar
 
@@ -76,22 +82,22 @@ Este encabezado amplía el actual «Productos digitales para quienes disfrutan e
 
 ## Familia visual
 
-![Propuesta de isotipos: VCX con un racimo, Cellar con una barrica, Blends con un remolino líquido y Brix con una gota graduada.](proposals/2026-11-11/wine-family-v2.png)
+![Propuesta de isotipos: VCF con un racimo, Cellar con una barrica, Blends con un remolino líquido y Brix con una gota graduada.](proposals/2026-11-11/wine-family-v2.png)
 
 La lámina integra la dirección visual elegida. Los párrafos «El racimo», «La barrica», «El ensamblaje líquido» y «La gota y la escala» son adaptaciones públicas breves de los [fundamentos de marca](brand-rationale.md), que conservan la explicación canónica. Si cambia esa fuente, revisar sus adaptaciones aquí antes de publicar.
 
 ## Indicaciones para la integración
 
-- Presentar VCX como encabezado de familia y a Cellar, Blends y Brix como tres fichas pares. No ofrecer instalación, acceso o suscripción a un producto ejecutable llamado VCX.
+- Presentar VCF como encabezado de familia y a Cellar, Blends y Brix como tres fichas pares. No ofrecer instalación, acceso o suscripción a un producto ejecutable llamado VCF.
 - Mostrar nombre, categoría, título, texto, disponibilidad y acción en cada ficha. Reservar la justificación del isotipo para un desplegable accesible «Sobre el símbolo»; la explicación de marca acompaña la función del producto.
 - Mantener los isotipos junto a sus nombres. La lámina actual es una referencia conjunta: las [piezas individuales](README.md) ya están producidas; las variantes pequeñas siguen pendientes. No sustituirlas por los símbolos de la primera exploración.
 - Las acciones apuntan a documentación y repositorios; no ofrecer una aplicación web de Cellar o Blends ni instalación desde npm para Brix.
-- La presentación pública usa VCX conforme al pedido de esta revisión. No modifica el acuerdo de nombre VibeOS ni las responsabilidades de los productos.
+- Distinguir VCF (Vibe Coding Framework) del cliente Tintum App. La firma `powered by tintum` se aplica a los productos de Tintum según su guía de marca.
 
 ## Fuentes y comprobación editorial
 
-Fuentes consultadas el 2026-11-11: [README de VCX](../../README.md), [Cellar](https://github.com/denispaiva/cellar#readme), [Blends](https://github.com/denispaiva/blends#readme), [Brix](https://github.com/denispaiva/brix#readme) y [fundamentos visuales](brand-rationale.md). El contenido público propuesto se apoya en las definiciones de cada producto; la revisión documental no constituye una prueba de ejecución de Brix.
+Fuentes consultadas el 2026-11-11: [README de VCF](../../README.md), [Cellar](https://github.com/denispaiva/cellar#readme), [Blends](https://github.com/denispaiva/blends#readme), [Brix](https://github.com/denispaiva/brix#readme) y [fundamentos visuales](brand-rationale.md). El contenido público propuesto se apoya en las definiciones de cada producto; la revisión documental no constituye una prueba de ejecución de Brix.
 
 La disponibilidad distingue las plantillas de Cellar, el método documentado de Blends y la CLI de Brix. Los flujos objetivo de admisión, consejo y coordinación automática no se anuncian como implementados. El símbolo de Brix no promete medir alcohol ni calidad del vino; Blends representa ensamblaje.
 
-El usuario aprobó esta redacción y el encabezado, y autorizó producir los isotipos individuales e integrarlos para publicar en hello.tintum.app. Esta autorización corresponde a la familia VCX y es independiente de la aprobación histórica de Pinot Index.
+La autorización del 11 de noviembre de 2026 corresponde a la versión publicada entonces. Esta revisión actualiza únicamente la documentación.

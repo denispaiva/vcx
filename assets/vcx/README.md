@@ -1,4 +1,8 @@
-# VCX · recursos de marca
+> Activos históricos de VCX. Su uso como identidad VCF requiere aprobación editorial.
+
+# VCF · Recursos de marca
+
+**VCF (Vibe Coding Framework)** es la raíz del entorno. **Tintum App** es un cliente de VCF, identificado como `Tintum` en los ejemplos. Su marca es **tintum.app**. VCF reúne métodos, herramientas y reglas de trabajo para que personas y agentes de IA conviertan ideas en proyectos verificables y conserven lo aprendido. La ruta `assets/vcx/` conserva su nombre técnico. Las referencias a la publicación anterior y a las instrucciones de generación se mantienen como evidencia histórica.
 
 El usuario aprobó la redacción, el encabezado y la preparación de isotipos individuales e integración para publicar en hello.tintum.app el 2026-11-11. Estas piezas derivan de la [lámina elegida](proposals/2026-11-11/wine-family-v2.png), mediante ImageGen integrado. Conservan símbolos y paletas; son recreaciones individuales, no recortes exactos de píxeles.
 

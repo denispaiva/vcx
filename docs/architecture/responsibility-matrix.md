@@ -1,4 +1,4 @@
-# Responsabilidades y RACI de VCX
+# Responsabilidades y RACI de VCF
 
 Fecha: 2026-10-30. Estado: propuesta fundacional. Fuente editable vigente, derivada de la matriz histórica identificada en [fuentes](../sources.md). Las aprobaciones y pendientes se registran en [decisiones](../decisions/README.md); esta matriz no concede nuevos permisos. Reparto por tramo de idea y de proyecto aplicado el 2026-11-01 a partir de VCX-D029; no rige en el sistema existente hasta conciliar por VCX-D011.
 
@@ -10,6 +10,8 @@ Reparto derivado de VCX-D029; fuente única de esta frontera, que las demás pá
 - **Conducción, dueño Cellar.** Toda acción o decisión sobre un proyecto concreto después de graduar: planificar, priorizar, entregar, evolucionar y registrar, con el Product Owner (PO) del proyecto como autoridad humana. Cellar conduce aplicando el método adoptado; no redefine sus reglas.
 - **Tramo de idea, coordina Blends.** Desde la propuesta hasta la graduación, Blends coordina actividades e hitos y la instancia de Cellar custodia. Decide el responsable del portfolio.
 - **Capacidad, dueño Brix.** Todo cálculo, instrumento o integración reutilizable, invocado desde cualquiera de los dos tramos con permisos explícitos.
+
+**CI/CD y scaffolding.** El cliente decide la [estrategia técnica](resource-stewardship.md#estrategia-de-cicd) del portfolio o producto, incluidas plataforma, runners, etapas, ambientes y plantillas de proyecto. Las etapas del método de trabajo son independientes de las etapas técnicas de un pipeline. Conductor coordina el [análisis previo de migración](migration-plan.md#conductor-y-prioridades) sin sustituir la autoridad del cliente.
 
 Prueba de pertenencia: si la frase vale para todos los proyectos, es método; si nombra a un proyecto, es conducción; si describe cómo se calcula o integra algo, es capacidad.
 
@@ -87,3 +89,5 @@ Asignar el PO al graduar no retira la autoridad del responsable del portfolio so
 ## Continuidad y límites
 
 La matriz distribuye responsabilidades técnicas; la RACI asigna ejecución y autoridad a participantes. Las asignaciones concretas deben resolverse antes de operar. La [arquitectura](overview.md) explica la composición y el estado documental actual. La implementación y migración del sistema existente requieren sus alcances explícitos.
+
+[Decisión del cliente sobre CI/CD](../decisions/README.md#autoridad-del-cliente-sobre-cicd).

@@ -1,18 +1,20 @@
-# Instrucciones de VCX
+# Instrucciones de VCF
 
 ## Entrada y alcance
 
 Leer primero el [README](README.md) y el contexto local del componente o iniciativa afectada. Cargar otros documentos según la tarea; no incorporar por defecto todo el portfolio.
 
-En el workspace, `vcx/` actúa como carpeta raíz de organización de productos desacoplados, conforme a VCX-D024. VCX, con VibeOS como nombre de marca del conjunto según VCX-D029, puede utilizarse como nombre comercial o propuesta de marketing, pero no se convertirá en producto. No introducir una aplicación, servicio central o dependencia ejecutable obligatoria de la raíz. Los productos deben poder distribuirse y funcionar fuera de ella mediante interfaces públicas y dependencias declaradas; la topología acordada en VCX-D025 es un repositorio documental raíz y repositorios independientes para Blends, Brix y Cellar, ignorados por la raíz en estado estable y sin submódulos. VCX-D026 permite el commit base documental transitorio y acuerda continuidad histórica de Blends, congelamiento e incorporación bajo su gobierno vigente; la secuencia está en el [mapa](docs/architecture/repository-map.md#secuencia-acordada-para-preservar-y-versionar). Esta definición no autoriza inicializar Git ni extraer código.
+En el workspace, `vcx/` actúa como carpeta raíz de organización de productos desacoplados, conforme a VCX-D024. **VCF (Vibe Coding Framework)** es la raíz del entorno. **Tintum App** es un cliente de VCF, identificado como `Tintum` en los ejemplos. Su marca es **tintum.app**. La identidad vigente figura en VCX-D029. Usar VCF en textos y diagramas actuales. Conservar las rutas, los identificadores y las citas históricas. La raíz sigue siendo organizativa. No introducir una aplicación, servicio central o dependencia ejecutable obligatoria de la raíz. Los productos deben poder distribuirse y funcionar fuera de ella mediante interfaces públicas y dependencias declaradas; la topología acordada en VCX-D025 es un repositorio documental raíz y repositorios independientes para Blends, Brix y Cellar, ignorados por la raíz en estado estable y sin submódulos. VCX-D026 permite el commit base documental transitorio y acuerda continuidad histórica de Blends, congelamiento e incorporación bajo su gobierno vigente; la secuencia está en el [mapa](docs/architecture/repository-map.md#secuencia-acordada-para-preservar-y-versionar). Esta definición no autoriza inicializar Git ni extraer código.
 
 Este archivo define las instrucciones comunes de este workspace. Los `AGENTS.md` locales agregan instrucciones específicas y referencias, sin copiar o contradecir estas reglas. Los archivos de instrucciones bajo `cellar/templates/` son material para futuras instancias, no reglas activas del workspace.
 
-## Principios transversales de VCX
+<a id="principios-transversales-de-vcx"></a>
+
+## Principios transversales de VCF
 
 Versión documental: `1.2.0`, 2026-11-17. IDs estables: `VCX-P1` a `VCX-P9`; no se reutilizan al retirar un principio. La versión identifica este conjunto documental, no una versión ejecutable de los productos.
 
-Estos principios rigen todo uso de herramientas y agentes bajo VCX, incluidos sus componentes e iniciativas. Los contextos locales y las futuras instancias los incorporan por referencia a estas instrucciones comunes, sin mantener versiones paralelas. Son reglas de trabajo adoptadas; su declaración no demuestra que existan controles ejecutables que las apliquen.
+Estos principios rigen todo uso de herramientas y agentes bajo VCF, incluidos sus componentes e iniciativas. Los contextos locales y las futuras instancias los incorporan por referencia a estas instrucciones comunes, sin mantener versiones paralelas. Son reglas de trabajo adoptadas; su declaración no demuestra que existan controles ejecutables que las apliquen.
 
 1. **VCX-P1 · Evidencia antes que afirmaciones.** Separar hechos comprobados, hipótesis, preferencias y decisiones. Investigar las fuentes accesibles antes de preguntar; no trasladar al usuario investigaciones que corresponden al agente. Exigir sustento de afirmaciones de seguridad, rendimiento, escalabilidad o eficiencia, incluidas las propias: condiciones, límites, comparación y evidencia pertinente. Auditar siempre el supuesto e interrumpir solo el razonamiento que dependa de él, sin detener trabajo independiente. Una demostración lógica o matemática de un modelo no prueba su implementación.
 
@@ -55,7 +57,7 @@ Antes del primer clon independiente de cada producto, resolver los [requisitos d
 
 - Antes de usar herramientas, aplicar la [política Free Tier first y eficiencia de suscripciones](finops-policy.md#free-tier-first-y-eficiencia-de-suscripciones), fijada por el usuario el 2026-11-01; esa sección conserva la definición editable y distingue uso gratuito, cupo incluido y gasto adicional autorizado por el Owner.
 
-- Aplicar la [regla de sesión de Barenboim](finops-policy.md#regla-de-sesión-de-barenboim) a toda consulta o tarea dentro de VCX, tanto en Claude Code como en Codex.
+- Aplicar la [regla de sesión de Barenboim](finops-policy.md#regla-de-sesión-de-barenboim) a toda consulta o tarea dentro de VCF, tanto en Claude Code como en Codex.
 - Inglés para código, identificadores, claves, estados, comandos, archivos y carpetas. Español para documentación, interfaz, comentarios y comunicación. Los nombres propios conservan su forma oficial.
 - Usar los términos del [vocabulario](docs/vocabulary.md) con el sentido allí definido; ante una diferencia, rige la fuente que cada entrada enlaza.
 - Consultar el [criterio de nombres](docs/naming.md) al proponer nombres. El glosario es un banco de candidatos sin curar; no asigna identidades ni autoriza renombrar proyectos.
@@ -69,7 +71,7 @@ La [matriz](docs/architecture/responsibility-matrix.md) delimita responsabilidad
 
 Cada iniciativa conserva misión, visión, estado y fuentes propias. Cargar el contexto de otras iniciativas solo cuando la tarea o una dependencia declarada lo requiera.
 
-El precursor de VCX es el sistema que vivía en la carpeta hermana `../blends/`, según aclaración del usuario del 2026-10-30. Desde VCX-D063 está archivado como [`denispaiva/blends-precursor`](https://github.com/denispaiva/blends-precursor), repositorio privado, y esa carpeta ya no existe en disco. Sigue siendo fuente de consulta, de solo lectura para este trabajo, por elección del usuario del 2026-10-30. `blends/` dentro de VCX contiene hoy documentos objetivo: la continuidad acordada corresponde al mismo repositorio, cuya copia canónica cambiará solo tras una transición explícita. La protección sobre la carpeta original no se levanta globalmente; el permiso futuro de escritura debe identificar el clon nuevo, rama, alcance y gobierno aplicable. La autorización actual de VCX-D026 solo permite reformular documentos de VCX. Las lecturas anteriores hechas sobre un respaldo externo se revalidaron en esta copia solo para los archivos indicados en [fuentes](docs/sources.md#antecedentes-de-los-principios-transversales); no presumir identidad de otros contenidos, ramas o estado. Esta fundación no autoriza mover archivos, cambiar su backlog en `queue`, copiar implementaciones, alterar identidades, integrar ramas o desplegar. Una migración requiere un pedido posterior explícito. Tampoco crear una instancia de Cellar o inicializar Git por inferencia.
+El precursor de VCF es el sistema que vivía en la carpeta hermana `../blends/`, según aclaración del usuario del 2026-10-30. Desde VCX-D063 está archivado como [`denispaiva/blends-precursor`](https://github.com/denispaiva/blends-precursor), repositorio privado, y esa carpeta ya no existe en disco. Sigue siendo fuente de consulta, de solo lectura para este trabajo, por elección del usuario del 2026-10-30. `blends/` dentro de VCF contiene hoy documentos objetivo: la continuidad acordada corresponde al mismo repositorio, cuya copia canónica cambiará solo tras una transición explícita. La protección sobre la carpeta original no se levanta globalmente; el permiso futuro de escritura debe identificar el clon nuevo, rama, alcance y gobierno aplicable. La autorización actual de VCX-D026 solo permite reformular documentos de VCF. Las lecturas anteriores hechas sobre un respaldo externo se revalidaron en esta copia solo para los archivos indicados en [fuentes](docs/sources.md#antecedentes-de-los-principios-transversales); no presumir identidad de otros contenidos, ramas o estado. Esta fundación no autoriza mover archivos, cambiar su backlog en `queue`, copiar implementaciones, alterar identidades, integrar ramas o desplegar. Una migración requiere un pedido posterior explícito. Tampoco crear una instancia de Cellar o inicializar Git por inferencia.
 
 ## Verificación y continuidad
 
@@ -78,3 +80,7 @@ En cambios documentales verificar enlaces, coherencia, procedencia y fuentes ún
 Apagar lo que se levantó cuando ya no se usa, regla del usuario del 2026-11-09. Al terminar una prueba o una tarea, el agente detiene los servidores de desarrollo, procesos en segundo plano y pestañas de navegador que abrió y ya no necesita; si dejó el resultado abierto para el usuario, apaga el resto después de abrirlo. Solo apaga lo propio: un servidor o proceso que levantó otra sesión se apaga solo cuando esa sesión ya terminó, comprobado por su identificador y nunca por inferencia. Lo que el agente abre en el navegador del usuario pasa a ser del usuario y no se cierra.
 
 Dejar resultado, evidencia de verificación y pendientes concretos al cerrar el trabajo. Los informes son evidencia fechada; no sustituyen las fuentes editables de decisiones o estado del producto.
+
+## Sesiones de VCF-000
+
+Solo para el piloto VCF-000, consultar el [protocolo documental](docs/architecture/vcf-000.md). Registrar avances manualmente. No ejecutar rutas de configuración ni activar procesos.
