@@ -1,6 +1,6 @@
 # Skill de Brix para encontrar herramientas: `brix-tool-scout`
 
-Fecha: 2026-12-25. Estado: **diseño aprobado por el usuario el 2026-12-25** («Apruebo el diseño»), con la opción C como candidata sujeta a la prueba, el nombre `brix-tool-scout` y la red apagada por defecto. La candidata se creó y [pasó la prueba](../reports/2026-12-25-brix-tool-scout-trial/README.md) el mismo día. No está admitida. Registrada como VCX-D092 en las [decisiones](../../decisions/README.md).
+Fecha: 2026-12-25. Estado: **diseño aprobado por el usuario el 2026-12-25** («Apruebo el diseño»), con la opción C como candidata sujeta a la prueba, el nombre `brix-tool-scout` y la red apagada por defecto. La candidata se creó y [pasó la prueba](../reports/2026-12-25-brix-tool-scout-trial/README.md) el mismo día. No está admitida: quedó diferida, con revisión el 2027-01-24. Registrada como VCX-D092 en las [decisiones](../../decisions/README.md).
 
 ## Problema
 

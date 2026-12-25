@@ -1,6 +1,6 @@
 # `brix-tool-scout`: prueba de aceptación
 
-Fecha: 2026-12-25. Resultado: **pasa la regla fijada en el [diseño](../../specs/2026-12-25-brix-tool-scout-design.md#prueba-de-aceptación), con margen frágil en Melquisedec**. No es una admisión: la [evaluación en seco](#evaluación-formal-en-seco) recomienda no avanzar y falta la decisión humana.
+Fecha: 2026-12-25. Resultado: **pasa la regla fijada en el [diseño](../../specs/2026-12-25-brix-tool-scout-design.md#prueba-de-aceptación), con margen frágil en Melquisedec**. No es una admisión: la [evaluación en seco](#evaluación-formal-en-seco) recomendó no avanzar y el usuario decidió diferirla el mismo día, con revisión el 2027-01-24.
 
 Skill probada: `brix/.agents/skills/brix-tool-scout/SKILL.md`, SHA-256 `33b710bc9227936652bdc588408946e5d18ba16da5397b8d9b8991d5afb1af45`, sin commit al momento de la prueba; es el mismo contenido del commit local `58d64e9` de Brix. Revisores: `sonnet`. Evaluador: `claude-opus-5-6`, en un subagente sin contexto de la prueba.
 
@@ -43,7 +43,7 @@ Total: seis ejecuciones y unos 793.500 tokens, dentro del tope de ocho.
 
 ## Evaluación formal en seco
 
-Sobre `brix@58d64e9`, commit local sin publicar. Motor `591c25f`, política `ce6e1a31…`. No se persistió nada en `docs/tooling/`.
+Sobre `brix@58d64e9`, commit local sin publicar. Motor `591c25f`, política `ce6e1a31…`. Después de la decisión se repitió en forma persistida, con el mismo puntaje: [registro](../../../tooling/evaluations/brix-tool-scout.evaluation.json).
 
 | Score | Confianza | Riesgo | Recomendación base |
 |---|---|---|---|

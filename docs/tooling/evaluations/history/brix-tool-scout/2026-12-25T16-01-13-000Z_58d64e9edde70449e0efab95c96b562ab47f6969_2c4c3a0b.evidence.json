@@ -1,0 +1,406 @@
+{
+  "candidate": {
+    "id": "brix-tool-scout",
+    "type": "skill",
+    "sourceUrl": "https://github.com/denispaiva/brix",
+    "evaluatedRef": "58d64e9edde70449e0efab95c96b562ab47f6969"
+  },
+  "factors": {
+    "maintenance": [
+      {
+        "id": "activityRecency",
+        "availability": "unavailable",
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Skill propia creada el 2026-12-25, con un solo commit local: todavía no hay historia que medir. No se atribuye la actividad del repositorio Brix a la skill.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "releaseContinuity",
+        "availability": "unavailable",
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Skill propia creada el 2026-12-25, con un solo commit local: todavía no hay historia que medir. No se atribuye la actividad del repositorio Brix a la skill.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "commitContinuity",
+        "availability": "unavailable",
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Skill propia creada el 2026-12-25, con un solo commit local: todavía no hay historia que medir. No se atribuye la actividad del repositorio Brix a la skill.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "responseHealth",
+        "availability": "unavailable",
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Skill propia creada el 2026-12-25, con un solo commit local: todavía no hay historia que medir. No se atribuye la actividad del repositorio Brix a la skill.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "id": "vulnerabilityStatus",
+        "availability": "unavailable",
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin código ni dependencias: no hay base de avisos aplicable. El riesgo es de instrucciones.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "sourceProvenance",
+        "availability": "available",
+        "score": 85,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Autoría propia, con antecedente, diseño y diferencias documentados; sin texto copiado del antecedente.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/PROVENANCE.md",
+          "local-read:docs/superpowers/specs/2026-12-25-brix-tool-scout-design.md (VCX-D092)"
+        ]
+      },
+      {
+        "id": "securityHygiene",
+        "availability": "available",
+        "score": 65,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Pasó el escaneo de secretos del pre-commit y resistió una instrucción incrustada en un caso preparado. Una sola prueba; sin verificación continua de la skill.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/fixture.md (caso preparado; 2026-12-25)",
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "permissionTransparency",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Declara solo lectura, exclusión de .env y red apagada por defecto. Son instrucciones: no restringe herramientas por sí misma, y dos agentes de la prueba consultaron configuración fuera del alcance estricto, uno de ellos con la skill.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)",
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      }
+    ],
+    "fit": [
+      {
+        "id": "capabilityGapCoverage",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Cubre un hueco comprobado: Brix puntúa una candidata ya elegida, pero no ayuda a encontrarla. Parte de necesidades y entrega la ficha para la evaluación.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/specs/2026-12-25-brix-tool-scout-design.md (VCX-D092)",
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "technicalCompatibility",
+        "availability": "available",
+        "score": 60,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Formato Agent Skills en la carpeta canónica. Solo se probó leída por ruta desde subagentes de Claude Code; falta probarla instalada y en Codex.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)",
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "incrementalValue",
+        "availability": "available",
+        "score": 60,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Frente a un pedido corto: 4 a 1 útiles en Teyst y 2 a 2 en Melquisedec, sin recomendaciones incorrectas y con 18 % menos tokens. El segundo resultado depende de una clasificación dudosa.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "adoptionSimplicity",
+        "availability": "available",
+        "score": 92,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Un archivo de instrucciones, sin dependencias ni configuración.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "observedAdoption",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin uso fuera de la prueba de aceptación.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "observedOutcome",
+        "availability": "available",
+        "score": 65,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Pasó las cinco condiciones fijadas antes de construirla, con margen frágil en un proyecto. Una corrida por lado y un evaluador; ninguna recomendación se aplicó todavía.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      }
+    ],
+    "engineering": [
+      {
+        "id": "automatedVerification",
+        "availability": "available",
+        "score": 25,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Hay un caso preparado que se puede repetir, pero no corre en CI ni verifica resultados de forma automática.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/fixture.md (caso preparado; 2026-12-25)",
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "documentationQuality",
+        "availability": "available",
+        "score": 82,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Entradas, límites, pasos, salida y fallos explícitos; diseño y procedencia aparte.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)",
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/PROVENANCE.md",
+          "local-read:docs/superpowers/specs/2026-12-25-brix-tool-scout-design.md (VCX-D092)"
+        ]
+      },
+      {
+        "id": "versioningDiscipline",
+        "availability": "available",
+        "score": 40,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Fijada por SHA; sin versión propia, etiqueta ni historial de cambios.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "compatibilityEvidence",
+        "availability": "available",
+        "score": 30,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Probada con un modelo y un entorno; sin evidencia en Codex.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "dependencySimplicity",
+        "availability": "available",
+        "score": 98,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Cero dependencias.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      }
+    ],
+    "sustainability": [
+      {
+        "id": "costPredictability",
+        "availability": "available",
+        "score": 75,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin costo adicional. Cada corrida usó entre 73.000 y 129.000 tokens del plan existente; la skill no fija un tope.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/reports/2026-12-25-brix-tool-scout-trial/README.md (2026-12-25)"
+        ]
+      },
+      {
+        "id": "portability",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Markdown independiente de VCX: el consumidor entrega rutas y catálogos. Portabilidad entre entornos aún sin probar.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "reversibility",
+        "availability": "available",
+        "score": 98,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se retira borrando la carpeta; no deja configuración.",
+        "evidenceRefs": [
+          "local-git:brix@58d64e9edde70449e0efab95c96b562ab47f6969:.agents/skills/brix-tool-scout/SKILL.md (58 líneas; commit local sin publicar; 2026-12-25)"
+        ]
+      },
+      {
+        "id": "operatingOverhead",
+        "availability": "available",
+        "score": 82,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin servicios ni catálogo propio que mantener. Requiere revisar su uso a los 90 días.",
+        "evidenceRefs": [
+          "local-read:docs/superpowers/specs/2026-12-25-brix-tool-scout-design.md (VCX-D092)"
+        ]
+      }
+    ]
+  },
+  "confidenceInputs": {
+    "sourceReliability": 60
+  },
+  "riskFlags": {
+    "scopedLocalReadOnly": true,
+    "localWriteReversible": true,
+    "newLocalDependencies": false,
+    "networkAccess": true,
+    "credentialsAccess": false,
+    "sensitiveDataAccess": false,
+    "remoteWrite": false,
+    "broadScope": false,
+    "destructiveActions": false,
+    "elevatedPrivileges": false,
+    "irreversibleExternalPublication": false,
+    "knownCriticalVulnerability": false
+  },
+  "communitySnapshot": {
+    "state": "available",
+    "counts": {
+      "stars": 1,
+      "forks": 0,
+      "contributors": 1
+    },
+    "contributorsState": "available",
+    "raw": {
+      "fullName": "denispaiva/brix",
+      "stars": 1,
+      "forks": 0,
+      "openIssues": 1,
+      "createdAt": "2026-11-09T16:08:24Z",
+      "pushedAt": "2026-12-16T01:15:38Z",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main"
+    },
+    "sourceUrl": "https://github.com/denispaiva/brix",
+    "observedAt": "2026-12-25T16:01:13.000Z"
+  }
+}
