@@ -44,7 +44,7 @@ Los tres roles pedidos por el usuario se mantienen como vocabulario de este chat
 | Operador | `balanced` | `conventional-implementation`, `ui-implementation` |
 | Validador | `economy` | `inventory`, `bounded-search`, `mechanical-edit`, `derived-docs`, `deterministic-test`, `ui-adjustment` |
 
-La clase requerida sale del perfil de tarea y de los pisos por riesgo, no solo del rol. Una tarea P0 nunca baja de `balanced`; una auditoría P0/P1 va a `frontier`. Los modelos nombrados en la instrucción original (`claude-3-5-sonnet`, `claude-3-5-haiku`, `gpt-4o`, `gpt-4o-mini`, `o1/o3`, `gpt-6-1-terra`) no están en el catálogo contratado; se reemplazan por el catálogo, sin conservarlos como alternativa.
+La clase requerida sale del perfil de tarea y de los pisos por riesgo, no solo del rol. Una tarea P0 nunca baja de `balanced`; una auditoría P0/P1 va a `frontier`. Los modelos nombrados en la instrucción original (`claude-3-5-sonnet`, `claude-3-5-haiku`, `gpt-4o`, `gpt-4o-mini`, `o1/o3`, `gpt-6-1-terra`) no están en el catálogo contratado; se reemplazan por el catálogo, sin conservarlos como alternativa. Excepción: `gpt-6.1-terra` entró al catálogo como `balanced` el 2026-12-12 (VCX-D078), por decisión del PO y no por figurar en esa instrucción.
 
 ## Disponibilidad en este entorno
 
@@ -54,13 +54,13 @@ Decisión del PO del 2026-11-24, VCX-D078. Para los modelos de esta tabla rige e
 
 | Clase | Modelo | Dónde se despacha | Costo relativo | Estado |
 |---|---|---|---|---|
-| `frontier` | `claude-fable-5-2` | Claude Code: agente principal y subagente `fable` | 4, heredado de `claude-fable-5-1` y sin revalidar | Aceptado. Consume además el medidor semanal propio de Fable |
-| `frontier` | `claude-opus-5-5` | Claude Code: subagente `opus` y modelo de sesión | Sin medir | Aceptado. Alternativa `frontier` que no consume el medidor semanal de Fable |
+| `frontier` | `claude-fable-5-2` | Claude Code: agente principal y subagente `fable` | 4, heredado de `claude-fable-5-1` y sin revalidar | Aceptado. Consume además el medidor semanal propio de Fable. Desde el 2026-12-12 es escalamiento, no primera opción: ver la precisión de VCX-D078 de esa fecha |
+| `frontier` | `claude-opus-5-5` | Claude Code: subagente `opus` y modelo de sesión | Sin medir | Aceptado. Alternativa `frontier` que no consume el medidor semanal de Fable. Desde el 2026-12-12 es la primera opción `frontier` en Claude Code (precisión de VCX-D078) |
 | `balanced` | `claude-sonnet-5-5` | Claude Code: subagente `sonnet` | 1, heredado de `claude-sonnet-5` y sin revalidar | Aceptado |
 | `economy` | `claude-haiku-5-5` | Claude Code: subagente `haiku` | Sin medir | Aceptado. Termina la sustitución hacia arriba de `economy` a `sonnet` en Claude Code |
-| `frontier` | `gpt-6.2-astra` | Codex | Sin medir | Aceptado como observado: figura en la configuración local de Codex; no se verificó con una llamada |
-| `economy` | `gpt-6-luna` | Codex | Sin medir | Aceptado como observado: lo nombra el [traspaso de Codex del 2026-11-23](docs/superpowers/reports/2026-11-23-capability-names-handoff.md); no se verificó desde otra sesión |
-| `balanced` | Sin modelo aceptado | Codex | — | Pendiente `codex-model-list`: una sesión de Codex debe listar sus modelos y niveles de razonamiento. Hasta entonces, `balanced` en Codex sube a `frontier` con la sustitución declarada |
+| `frontier` | `gpt-6.2-astra` | Codex | Sin medir | Aceptado como observado: figura en la configuración local de Codex. El 2026-12-12 apareció en la lista de modelos de Codex que expone Conductor; no se verificó con una llamada |
+| `economy` | `gpt-6-luna` | Codex | Sin medir | Aceptado como observado: lo nombra el [traspaso de Codex del 2026-11-23](docs/superpowers/reports/2026-11-23-capability-names-handoff.md); no se verificó desde otra sesión. El 2026-12-12 apareció en la lista de modelos de Codex que expone Conductor |
+| `balanced` | `gpt-6.1-terra` | Codex | Sin medir | Aceptado el 2026-12-12 al resolver `codex-model-list` (VCX-D078): figura en la lista de modelos de Codex que expone Conductor; la clase la acepta el PO por continuidad de familia: en el precursor `balanced` era `gpt-5.6-terra`, otra versión. No se verificó con una llamada ni se midió |
 
 La relación 4 : 1 entre Fable y Sonnet es la medida el 2026-09-14 con los modelos anteriores; se usa como hipótesis de consumo de cupo, no como dato de los modelos actuales. Los pisos por riesgo, los motivos de elevación y `allowPayPerToken: false` no cambian. Los nombres provienen de la autoidentificación de cada modelo o de la configuración local, no de un contador del harness.
 
@@ -159,7 +159,7 @@ Se califica con la información disponible al decidir y se contrasta con lo ocur
 - Decidir dónde vive este archivo: la raíz responde a la instrucción original, pero no hay decisión registrada; una alternativa es `docs/` con entrada en el registro de decisiones.
 - Registrar el resolver del precursor en la matriz de tooling si se adopta como consulta, y comprobar si `brix-capabilities.json` tiene entrada para él.
 - Medir el costo relativo de `claude-opus-5-5` y `claude-haiku-5-5`, y revalidar el 4 : 1 de Fable y Sonnet con los modelos del [catálogo vigente](#catálogo-vigente) (VCX-D078).
-- Pendiente `codex-model-list` (VCX-D078): listar desde una sesión de Codex sus modelos y niveles de razonamiento, verificar `gpt-6.2-astra` y `gpt-6-luna` y proponer el modelo `balanced`.
+- Pendiente `barenboim-fable-escalation` (precisión de VCX-D078 del 2026-12-12): cuando se integren en `denispaiva/solera` los PR 138 y 140 de Crianza, poner `claude-opus-5-5` como `frontier` por omisión del resolver, `claude-fable-5-2` como alternativa con sus criterios de escalamiento, y `gpt-6.1-terra` como `balanced` de Codex, regenerando la vista del catálogo.
 - El [traspaso de Codex del 2026-11-23](docs/superpowers/reports/2026-11-23-capability-names-handoff.md) documenta el despacho en la aplicación de escritorio. La CLI requiere verificación independiente si se usa. En esta máquina la CLI no estaba instalada el 2026-11-23.
 - Obtener contadores y tarifas antes de afirmar costos o ahorros. Definir base de confianza y presupuesto numérico cuando una decisión los requiera.
 - El mensaje original quedó truncado al anunciar el formato de respuesta; la tabla del punto 1 adopta sus cuatro campos explícitos más riesgo.
