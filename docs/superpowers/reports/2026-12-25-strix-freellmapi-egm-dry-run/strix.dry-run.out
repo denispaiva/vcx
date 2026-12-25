@@ -1,0 +1,49 @@
+═══════════════════════════════════════════════════════════════
+  EVALUACIÓN DE TOOLING · strix (cli)
+  github.com/usestrix/strix · evaluado 2026-12-25
+═══════════════════════════════════════════════════════════════
+
+  SCORE GENERAL         75.3 / 100
+  CONFIANZA             high (94)
+  NIVEL DE RIESGO        critical
+  RECOMENDACIÓN BASE     advance
+
+  ── Por factor ──────────────────────────────────────
+  community        85.0
+  maintenance      89.8
+  security         74.3
+  fit              64.0
+  engineering      75.6
+  sustainability   58.8
+
+  ── Riesgo, por ─────────────────────────────────────
+  • localWriteReversible (escritura local reversible)
+  • newLocalDependencies (nuevas dependencias locales)
+  • networkAccess (acceso a red)
+  • credentialsAccess (acceso a credenciales)
+  • sensitiveDataAccess (acceso a datos sensibles)
+  • broadScope (alcance amplio)
+  • destructiveActions (acciones destructivas)
+
+  ── Fortalezas (subfactores ≥85) ────────────────────
+  • maintenance.activityRecency (98) — Último commit el 2026-12-24.
+  • maintenance.releaseContinuity (92) — 33 releases; la última el 2026-12-11.
+  • maintenance.commitContinuity (95) — Los últimos 100 commits caen en noviembre y diciembre.
+  • engineering.documentationQuality (88) — CLI, límites de presupuesto, aislamiento y configuración documentados con sus límites.
+
+  ── Preocupaciones (subfactores ≤40 o sin evidencia) ─
+  • fit.adoptionSimplicity (40) — Docker, imagen Kali, clave de modelo, copia del código y entorno de prueba.
+  • fit.observedAdoption — sin evidencia disponible (unavailable)
+  • fit.observedOutcome — sin evidencia disponible (unavailable)
+  • engineering.dependencySimplicity (25) — 17 dependencias directas, 128 paquetes en uv.lock y una imagen Kali.
+
+  ── ¿Qué hacer? ─────────────────────────────────────
+  1. CONTINUAR   → activarla (con o sin reservas)
+  2. HOLDEAR     → dejarla pendiente, revisar más adelante
+  3. DESCARTAR   → no avanzar
+═══════════════════════════════════════════════════════════════
+
+(dry-run: no se escribió nada)
+
+score-run en seco: no se escribió nada. Línea que se agregaría (sin formulaVersion ni evaluationSha256):
+{"candidate": "strix", "command": "node brix/packages/cli/bin/brix.js tool score evaluate --input docs/superpowers/reports/2026-12-25-strix-freellmapi-egm-dry-run/strix.evidence.json --policy brix/packages/cli/scoring/default-scoring-policy.json --output-dir docs/tooling --now 2026-12-25T16:12:25Z", "now": "2026-12-25T16:12:25Z", "brixHead": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66", "cliTree": "af14043fff3fd52228f9090e91823179026be3fe", "policySha256": "ce6e1a319f1f296cdf491fe38dfa32ee08306f9ba6dedcadac21f9cd5ad49161", "formulaVersion": null, "evaluationSha256": null, "previousStatus": null, "operator": "Claude Code (claude-opus-5-6); evaluación en seco solicitada por el usuario"}

@@ -1,4 +1,4 @@
-# Interoperabilidad de VCX
+# Interoperabilidad de VCF
 
 Estado: reparto de interfaces propuesto. Este documento es la fuente editable de esa propuesta; todavía no define esquemas ejecutables ni una nueva API implementada.
 
@@ -18,6 +18,14 @@ Cada pieza mantiene su interfaz pública. Los acuerdos comunes tienen una sola f
 Las [interfaces de comandos de Brix](https://github.com/denispaiva/brix/blob/main/docs/commands.md) definen los instrumentos `idea` y `council` y sus equivalentes de conversación, con una sola lógica de entrada y ayuda. Blends consume esas capacidades y coordina las decisiones del proceso; la ubicación del consejo existente en Blends se conserva hasta una adaptación explícita.
 
 La ubicación y distribución de la fuente compartida siguen pendientes. **Trasiego** es un candidato para nombrarla y ya identifica una iniciativa existente. Consultar [nombres](../naming.md) y [decisiones](../decisions/README.md) antes de adoptar un nombre o crear otra pieza.
+
+## Relaciones entre productos del cliente
+
+Un portfolio puede incluir productos con ciclos de versión independientes. El proveedor de cada interfaz conserva la fuente canónica del contrato. El consumidor declara versiones compatibles y pruebas. El portfolio registra las referencias, los responsables y el resultado de las validaciones conjuntas. Las agrupaciones lógicas no crean copias ni transfieren permisos.
+
+Para exportar o recuperar, identificar cada extremo por cliente, portfolio y producto, con su revisión y el contrato usado. Resolver rutas y accesos en destino. Ante una dependencia obligatoria ausente, informar el bloqueo del flujo afectado. Una dependencia opcional ausente limita solo la función indicada. Evitar duplicar contratos en `shared/` o introducir un inventario paralelo cuando ya existan registros de versiones.
+
+El [caso de referencia](https://github.com/denispaiva/vcx/blob/c2d653305fba5593df7a5b9d223d6f13eca9c7e1/docs/architecture/resource-stewardship.md#caso-de-referencia) ilustra qué comprobar al reconstruir una biblioteca empaquetada y una relación entre servicios.
 
 ## Información que deberá fijar cada interfaz
 
@@ -57,6 +65,6 @@ Estado: requisitos previos acordados mediante VCX-D025; mecanismos de entrega e 
 - Declarar la versión y fuente de los principios adoptados. Una copia distribuida es válida si identifica su origen, versión o revisión verificable y carácter derivado; sus actualizaciones deben ser explícitas y no crear otra fuente normativa independiente. Si se elige una fuente publicada, comprobar acceso y comportamiento ante indisponibilidad. La mera versión en una ruta inaccesible no resuelve la distribución.
 - Eliminar dependencias documentales de trabajo sobre la carpeta padre o productos hermanos. Usar recursos propios o referencias públicas o distribuidas accesibles desde el consumidor. Conservar antecedentes históricos identificados sin convertirlos en requisitos de uso.
 - Revisar los archivos de instrucciones heredados, incluidos `CLAUDE.md`, imports y ajustes específicos del IDE. Comprobar en la versión y configuración utilizadas qué instrucciones se cargan; no presumir herencia de AGENTS.md por la disposición local de carpetas. En Blends, la fusión del AGENTS heredado debe incorporar el recurso local de principios adoptados a la cadena de instrucciones que carga su CLAUDE.md; verificarlo antes de la integración y del cambio de copia canónica.
-- Ensayar la lectura y las verificaciones del producto en una ubicación aislada, sin VCX como padre ni el precursor disponible como dependencia implícita. Registrar fallos y límites antes de declarar portabilidad.
+- Ensayar la lectura y las verificaciones del producto en una ubicación aislada, sin VCF como padre ni el precursor disponible como dependencia implícita. Registrar fallos y límites antes de declarar portabilidad.
 
 VCX-D008 continúa abierto para convenciones compartidas; resolver el mecanismo requerido no depende de adoptar el nombre Trasiego. El disparador previo para instancias externas se conserva y se complementa con este requisito para productos.
