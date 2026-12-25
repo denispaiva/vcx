@@ -1,0 +1,412 @@
+{
+  "candidate": {
+    "id": "strix",
+    "type": "cli",
+    "sourceUrl": "https://github.com/usestrix/strix",
+    "evaluatedRef": "1435efc26a73d0fcf7f8f2e572c610980716d71d"
+  },
+  "factors": {
+    "maintenance": [
+      {
+        "id": "activityRecency",
+        "availability": "available",
+        "score": 98,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Último commit el 2026-12-24.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/commits (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "releaseContinuity",
+        "availability": "available",
+        "score": 92,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "33 releases; la última el 2026-12-11.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/releases (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "commitContinuity",
+        "availability": "available",
+        "score": 95,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Los últimos 100 commits caen en noviembre y diciembre.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/commits?per_page=100 (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "responseHealth",
+        "availability": "available",
+        "score": 60,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Muestra de 15 issues cerrados con mediana de 30 horas; 308 issues y 477 PR abiertos.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/issues (medido 2026-12-25)"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "id": "vulnerabilityStatus",
+        "availability": "available",
+        "score": 75,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin advisories publicados y reporte privado habilitado. No equivale a una auditoría.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/security-advisories (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "sourceProvenance",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Organización identificada, Apache-2.0, paquete en PyPI. El instalador recomendado es curl a bash.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/README.md",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/LICENSE"
+        ]
+      },
+      {
+        "id": "securityHygiene",
+        "availability": "available",
+        "score": 75,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "CodeQL, tipos, Dependabot y bandit en desarrollo. Sin SECURITY.md en la raíz.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/actions/workflows (medido 2026-12-25)",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/pyproject.toml"
+        ]
+      },
+      {
+        "id": "permissionTransparency",
+        "availability": "available",
+        "score": 60,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Avisa que monta el código con escritura, que solo se use con autorización y cómo apagar la telemetría, activa por defecto. La red del sandbox no está restringida por defecto y llega al host.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/usage/cli.mdx",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/advanced/configuration.mdx",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/strix/runtime/docker_client.py"
+        ]
+      }
+    ],
+    "fit": [
+      {
+        "id": "capabilityGapCoverage",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "VCX no tiene pruebas dinámicas con explotación validada; solo revisión de código. Trae guía específica de Firebase, que usa Teyst.",
+        "evidenceRefs": [
+          "repo:docs/architecture/tooling-matrix.md:116",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/strix/skills/technologies/firebase.md"
+        ]
+      },
+      {
+        "id": "technicalCompatibility",
+        "availability": "available",
+        "score": 50,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Docker está disponible. Necesita una clave de API paga o un modelo local: la vía con suscripción de ChatGPT, según su propio código, no tiene soporte oficial de OpenAI.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/README.md",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/strix/config/codex.py"
+        ]
+      },
+      {
+        "id": "incrementalValue",
+        "availability": "available",
+        "score": 70,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Frente a las revisiones de código, agrega ataque real y prueba de concepto. No reemplaza las reglas ni pruebas propias.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/tools/sandbox.mdx"
+        ]
+      },
+      {
+        "id": "adoptionSimplicity",
+        "availability": "available",
+        "score": 40,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Docker, imagen Kali, clave de modelo, copia del código y entorno de prueba.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/quickstart.mdx",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/tools/sandbox.mdx"
+        ]
+      },
+      {
+        "id": "observedAdoption",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin uso registrado en VCX.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations"
+        ]
+      },
+      {
+        "id": "observedOutcome",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "No se ejecutó.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations"
+        ]
+      }
+    ],
+    "engineering": [
+      {
+        "id": "automatedVerification",
+        "availability": "available",
+        "score": 82,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Pruebas, tipos y binario en verde en el commit evaluado; benchmark XBEN 100/104, propio y medido en la v0.4.0.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/commits/HEAD/check-runs (medido 2026-12-25)",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/benchmarks/README.md"
+        ]
+      },
+      {
+        "id": "documentationQuality",
+        "availability": "available",
+        "score": 88,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "CLI, límites de presupuesto, aislamiento y configuración documentados con sus límites.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/usage/cli.mdx"
+        ]
+      },
+      {
+        "id": "versioningDiscipline",
+        "availability": "available",
+        "score": 80,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Versiones con releases regulares; se declara alpha.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/releases (medido 2026-12-25)",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/pyproject.toml"
+        ]
+      },
+      {
+        "id": "compatibilityEvidence",
+        "availability": "available",
+        "score": 70,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Python 3.12 y 3.14 en CI; binarios para macOS y Linux.",
+        "evidenceRefs": [
+          "github-api:repos/usestrix/strix/commits/HEAD/check-runs (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "dependencySimplicity",
+        "availability": "available",
+        "score": 25,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "17 dependencias directas, 128 paquetes en uv.lock y una imagen Kali.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/pyproject.toml",
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/uv.lock"
+        ]
+      }
+    ],
+    "sustainability": [
+      {
+        "id": "costPredictability",
+        "availability": "available",
+        "score": 45,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Tope por corrida, pero se controla después de cada respuesta y el costo es una estimación. Sin el tope no hay límite.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/usage/cli.mdx"
+        ]
+      },
+      {
+        "id": "portability",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Modelo intercambiable vía LiteLLM y reportes en disco.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/README.md"
+        ]
+      },
+      {
+        "id": "reversibility",
+        "availability": "available",
+        "score": 65,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se desinstala fácil; los efectos sobre el objetivo atacado o el código montado pueden no serlo.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/usage/cli.mdx"
+        ]
+      },
+      {
+        "id": "operatingOverhead",
+        "availability": "available",
+        "score": 45,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "De minutos a 4 horas por corrida, más preparar el entorno y revisar hallazgos.",
+        "evidenceRefs": [
+          "github-raw:usestrix/strix/1435efc26a73d0fcf7f8f2e572c610980716d71d/docs/usage/scan-modes.mdx"
+        ]
+      }
+    ]
+  },
+  "confidenceInputs": {
+    "sourceReliability": 85
+  },
+  "riskFlags": {
+    "scopedLocalReadOnly": false,
+    "localWriteReversible": true,
+    "newLocalDependencies": true,
+    "networkAccess": true,
+    "credentialsAccess": true,
+    "sensitiveDataAccess": true,
+    "remoteWrite": false,
+    "broadScope": true,
+    "destructiveActions": true,
+    "elevatedPrivileges": false,
+    "irreversibleExternalPublication": false,
+    "knownCriticalVulnerability": false
+  },
+  "communitySnapshot": {
+    "state": "available",
+    "counts": {
+      "stars": 82147,
+      "forks": 9643,
+      "contributors": 85
+    },
+    "contributorsState": "available",
+    "raw": {
+      "fullName": "usestrix/strix",
+      "stars": 82147,
+      "forks": 9643,
+      "openIssues": 785,
+      "createdAt": "2025-08-05T21:28:30Z",
+      "pushedAt": "2026-12-24T18:17:07Z",
+      "license": "Apache-2.0",
+      "archived": false,
+      "defaultBranch": "main"
+    },
+    "sourceUrl": "https://github.com/usestrix/strix",
+    "observedAt": "2026-12-25T16:46:42.000Z"
+  }
+}

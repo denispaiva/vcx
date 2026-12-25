@@ -1,0 +1,45 @@
+═══════════════════════════════════════════════════════════════
+  EVALUACIÓN DE TOOLING · agent-reach-public-only (cli)
+  github.com/Panniantong/Agent-Reach · evaluado 2026-12-25
+═══════════════════════════════════════════════════════════════
+
+  SCORE GENERAL         69.5 / 100
+  CONFIANZA             high (94)
+  NIVEL DE RIESGO        high
+  RECOMENDACIÓN BASE     advance_with_reservations
+
+  ── Por factor ──────────────────────────────────────
+  community        84.3
+  maintenance      82.7
+  security         60.5
+  fit              43.7
+  engineering      79.0
+  sustainability   75.5
+
+  ── Riesgo, por ─────────────────────────────────────
+  • localWriteReversible (escritura local reversible)
+  • newLocalDependencies (nuevas dependencias locales)
+  • networkAccess (acceso a red)
+
+  ── Fortalezas (subfactores ≥85) ────────────────────
+  • maintenance.activityRecency (98) — Último commit el 2026-12-24.
+  • maintenance.commitContinuity (90) — Los últimos 100 commits caen en noviembre y diciembre; 80 son de una sola persona.
+  • engineering.automatedVerification (85) — Pruebas en Linux, macOS y Windows, todas en verde en el commit evaluado. Las unitarias bloquean la red.
+  • sustainability.reversibility (85) — Todo en ~/.agent-reach, con desinstalación y ensayo previo. Una sanción a una cuenta no se revierte desinstalando.
+
+  ── Preocupaciones (subfactores ≤40 o sin evidencia) ─
+  • fit.capabilityGapCoverage (35) — Quedan web, GitHub, YouTube y V2EX, y Bilibili sin subtítulos.
+  • fit.incrementalValue (25) — Frente a lo que ya hay, el aporte principal son los subtítulos de YouTube, que obtiene con yt-dlp.
+  • fit.observedAdoption — sin evidencia disponible (unavailable)
+  • fit.observedOutcome — sin evidencia disponible (unavailable)
+
+  ── ¿Qué hacer? ─────────────────────────────────────
+  1. CONTINUAR   → activarla (con o sin reservas)
+  2. HOLDEAR     → dejarla pendiente, revisar más adelante
+  3. DESCARTAR   → no avanzar
+═══════════════════════════════════════════════════════════════
+
+(dry-run: no se escribió nada)
+
+score-run en seco: no se escribió nada. Línea que se agregaría (sin formulaVersion ni evaluationSha256):
+{"candidate": "agent-reach-public-only", "command": "node brix/packages/cli/bin/brix.js tool score evaluate --input /Users/denis/VibeCoding/vcx/.claude/worktrees/eloquent-wu-ccf8dc/docs/superpowers/reports/2026-12-25-agent-reach-dry-run/agent-reach-public-only.evidence.json --policy brix/packages/cli/scoring/default-scoring-policy.json --output-dir docs/tooling --now 2026-12-25T16:05:59Z", "now": "2026-12-25T16:05:59Z", "brixHead": "591c25f4aed01f0f68f25f1f7a59c9b21959bd66", "cliTree": "af14043fff3fd52228f9090e91823179026be3fe", "policySha256": "ce6e1a319f1f296cdf491fe38dfa32ee08306f9ba6dedcadac21f9cd5ad49161", "formulaVersion": null, "evaluationSha256": null, "previousStatus": null, "operator": "Claude Code (claude-opus-5-6); evaluación en seco solicitada por el usuario"}
