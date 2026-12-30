@@ -414,18 +414,18 @@
       ]
     },
     {
-      "id": "ci-evidence-keychain-incident",
+      "id": "ci-evidence-incident-practices",
       "decision": "VCX-D087",
       "severity": "alta",
       "authority": "A2",
       "owner": "solera",
       "origin": "Crianza, hallazgo operativo",
-      "fingerprint": "ci-evidence:keychain:partition-autolock:2026-12-18",
+      "fingerprint": "ci-evidence:incident:2026-12-18",
       "evidenceRevision": "2026-12-18",
       "reviewAt": "2027-01-15",
-      "title": "Incidente de ci-evidence: tres días y cinco iteraciones de código por una causa de configuración del llavero",
-      "action": "del 16 al 18/12/2026 no se publicó el check obligatorio. Hipótesis descartadas: ACL de aplicación, código del lector, formato de la clave. Causa efectiva: partición `apple:` sin `teamid:` (comprobada) y bloqueo automático a los 300 s (inferida). Resuelto en 60 minutos al inspeccionar metadatos. Desvíos autorizados por el Owner: `publish --pr` en lugar de `publish-exclusive`, `launchctl bootstrap` en lugar de `restore`, merge de solera-teyst#640 por API. Decidir si se adoptan las prácticas propuestas para el AGENTS.md de Solera.",
-      "closure": "el Owner adopta o descarta las prácticas, solera#203 queda integrado e instalado, y se observa una publicación automática desde launchd.",
+      "title": "Prácticas de diagnóstico propuestas tras el incidente de ci-evidence del 16 al 18/12/2026",
+      "action": "decidir si las prácticas propuestas pasan al AGENTS.md de Solera. El incidente está resuelto y su corrección, integrada (solera#203, 2026-12-20). El detalle técnico está en Solera, repositorio privado.",
+      "closure": "el Owner adopta o descarta las prácticas.",
       "status": "open",
       "detectedAt": "2026-12-19"
     },
