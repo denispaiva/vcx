@@ -1,0 +1,29 @@
+{
+  "candidate": {
+    "id": "brix-tool-scout",
+    "type": "skill",
+    "sourceUrl": "https://github.com/denispaiva/brix",
+    "evaluatedRef": "58d64e9edde70449e0efab95c96b562ab47f6969"
+  },
+  "observedAt": "2026-12-25T16:01:13.000Z",
+  "overallScore": 54.93721002653414,
+  "evidenceCoverage": 76,
+  "factorScores": {
+    "community": 6.421390476017953,
+    "maintenance": null,
+    "security": 77.6923076923077,
+    "fit": 69.94444444444444,
+    "engineering": 50.3,
+    "sustainability": 83.4
+  },
+  "formulaVersion": "1.6.0",
+  "confidenceScore": 79.2,
+  "confidence": "medium",
+  "riskLevel": "high",
+  "baselineRecommendation": "do_not_advance",
+  "status": "decision_pending",
+  "sourceEvidence": "../../docs/tooling/evaluations.md#brix-tool-scout",
+  "evidenceInputRef": "docs/tooling/evaluations/brix-tool-scout.evidence.json",
+  "expiresAt": "2027-03-25T16:01:13.000Z",
+  "communityEvidenceNote": null
+}

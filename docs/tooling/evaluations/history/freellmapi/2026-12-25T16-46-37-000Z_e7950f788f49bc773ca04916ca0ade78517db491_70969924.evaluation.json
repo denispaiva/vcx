@@ -1,0 +1,29 @@
+{
+  "candidate": {
+    "id": "freellmapi",
+    "type": "service",
+    "sourceUrl": "https://github.com/tashfeenahmed/freellmapi",
+    "evaluatedRef": "e7950f788f49bc773ca04916ca0ade78517db491"
+  },
+  "observedAt": "2026-12-25T16:46:37.000Z",
+  "overallScore": 66.54754175032708,
+  "evidenceCoverage": 95,
+  "factorScores": {
+    "community": 88.70854208496871,
+    "maintenance": 91.8,
+    "security": 63.45000000000001,
+    "fit": 28.666666666666668,
+    "engineering": 72.25,
+    "sustainability": 57.75
+  },
+  "formulaVersion": "1.6.0",
+  "confidenceScore": 94,
+  "confidence": "high",
+  "riskLevel": "high",
+  "baselineRecommendation": "advance_with_reservations",
+  "status": "decision_pending",
+  "sourceEvidence": "../../docs/tooling/evaluations.md#freellmapi",
+  "evidenceInputRef": "docs/tooling/evaluations/freellmapi.evidence.json",
+  "expiresAt": "2027-03-25T16:46:37.000Z",
+  "communityEvidenceNote": null
+}

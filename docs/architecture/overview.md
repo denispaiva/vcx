@@ -1,14 +1,22 @@
-# Arquitectura de VCX
+# Arquitectura de VCF
+
+## Modelo objetivo
+
+Framework reúne los componentes reemplazables. Customers separa los datos de cada cliente y sus portfolios multiproducto. Ver [Pruina](resource-stewardship.md) y [contratos](interoperability.md#relaciones-entre-productos-del-cliente).
+
+Corte de referencia del 25 de diciembre de 2026, revisión 487d0e6. Las mediciones conservan sus fechas originales.
+
+## Antecedente histórico · Arquitectura de VCX
 
 Estado: arquitectura fundacional; ver los estados particulares en el [registro de decisiones](../decisions/README.md).
 
-## Raíz organizativa y productos desacoplados
+### Raíz organizativa y productos desacoplados
 
 Acuerdo VCX-D024, precisado el 2026-10-30: `vcx/` actúa como carpeta raíz del workspace. VCX puede ser el nombre comercial o propuesta de marketing del conjunto, sin convertirse en producto. El sistema en `../blends/`, relativo a la raíz de VCX, es su precursor; `blends/` dentro de VCX contiene hoy el contexto documental objetivo. VCX-D026 acuerda continuar el mismo repositorio mediante un clon local y una transición futura de copia canónica, no crear una historia nueva de Blends. La raíz conserva navegación, acuerdos y referencias compartidas durante la preparación, sin convertirse en una aplicación, paquete obligatorio, servicio o plano de control central.
 
 El desacople como producto es el objetivo acordado. Compartir carpeta no exige compartir repositorio, versión, build, despliegue ni dependencias internas. Cada producto debe poder desarrollar, verificar, distribuir y actualizar su capacidad fuera de VCX con sus dependencias públicas declaradas. Los principios adoptados se distribuyen por un mecanismo explícito cuando sea necesario, no mediante una dependencia de ejecución de la carpeta raíz.
 
-## Dos grupos y tres productos
+### Dos grupos y tres productos
 
 **A** reúne la base reutilizable: [Blends](https://github.com/denispaiva/blends/blob/main/README.md), [Brix](https://github.com/denispaiva/brix/blob/main/README.md) y [Cellar](https://github.com/denispaiva/cellar/blob/main/README.md). **B** reúne las ideas y proyectos de cada portfolio, contenidos lógicamente en instancias de Cellar.
 
@@ -27,7 +35,7 @@ flowchart TB
 
 El diagrama expresa organización documental y pertenencia lógica; sus flechas no representan dependencias de ejecución, imports ni una topología Git.
 
-## Fronteras y contexto
+### Fronteras y contexto
 
 Blends es dueño del método y coordina el tramo de idea; incluye lógica de proceso además de interfaz. Brix ofrece motores e instrumentos reutilizables. Cellar ofrece estructura, configuración, custodia y portabilidad del portfolio, y conduce los proyectos graduados bajo ese método. La [matriz](responsibility-matrix.md#1-método-y-conducción) es la fuente de esa frontera, derivada de VCX-D029; el reparto no rige en el sistema existente hasta conciliar por VCX-D011.
 
@@ -37,7 +45,7 @@ La entrada de cada contexto es su README y sus instrucciones locales. El context
 
 Blends, Brix y Cellar también tienen contexto propio como proyectos de desarrollo. Su gestión puede pertenecer a un Cellar sin duplicar su implementación ni su seguimiento. Aún no se creó ese Cellar ni se cambió el seguimiento del sistema existente.
 
-## Código, estado y localización
+### Código, estado y localización
 
 El código de cada producto y de cada proyecto vive en su propio repositorio, según VCX-D029; el Cellar registra su ubicación canónica, incluidas ubicaciones externas, sin alojarlo. Un índice de localizaciones no replica el contenido de los roadmaps.
 
@@ -45,7 +53,7 @@ El backlog actual de blends vive en la rama `queue`, y sus decisiones y evidenci
 
 La configuración debe distinguir reglas generales del producto, parámetros de cada Cellar y controles del repositorio o entorno de ejecución. La configuración de un portfolio no concede autoridad sobre otros productos o repositorios.
 
-## Repositorios y desacople
+### Repositorios y desacople
 
 Decisión VCX-D025: Blends, Brix y Cellar tendrán repositorios independientes, organizados localmente bajo `vcx/`. La raíz tendrá su propio repositorio documental para principios, visión, arquitectura, interoperabilidad, decisiones y nombres. Versionar estos acuerdos no convierte a VCX en producto.
 
@@ -61,7 +69,7 @@ Para Brix, antes de extraer código del precursor, registrar origen y revisión,
 
 Separar carpetas o repositorios no demuestra independencia. Cada producto debe superar un ensayo de clon aislado con sus instrucciones y documentación accesibles, contratos y dependencias declarados, y verificaciones aplicables, sin acceder a la raíz local ni a implementaciones internas de sus vecinos.
 
-## Pruebas de independencia para la implementación futura
+### Pruebas de independencia para la implementación futura
 
 - Blends administra un Cellar distinto, sin nombres de iniciativas o rutas históricas incrustadas.
 - Un proyecto consume Brix fuera de VCX y sin instalar Blends, con entradas, configuración y permisos explícitos.

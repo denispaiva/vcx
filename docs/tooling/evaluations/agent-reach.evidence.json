@@ -1,0 +1,420 @@
+{
+  "candidate": {
+    "id": "agent-reach",
+    "type": "cli",
+    "sourceUrl": "https://github.com/Panniantong/Agent-Reach",
+    "evaluatedRef": "af15a76c4a1debb6246e5d99cef1af0535bd56e3"
+  },
+  "factors": {
+    "maintenance": [
+      {
+        "id": "activityRecency",
+        "availability": "available",
+        "score": 98,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Último commit el 2026-12-24.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/commits (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "releaseContinuity",
+        "availability": "available",
+        "score": 80,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Las 8 releases más recientes van de marzo a diciembre; 4 desde octubre. Hueco de junio a octubre.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/releases (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "commitContinuity",
+        "availability": "available",
+        "score": 90,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Los últimos 100 commits caen en noviembre y diciembre; 80 son de una sola persona.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/commits?per_page=100 (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "responseHealth",
+        "availability": "available",
+        "score": 45,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Muestra de 15 issues cerrados con mediana de 632 horas (26 días); 263 issues y PR abiertos.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/issues (medido 2026-12-25)",
+          "github-api:search/issues is:issue is:closed sort=updated (15; medido 2026-12-25)"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "id": "vulnerabilityStatus",
+        "availability": "available",
+        "score": 55,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin advisories publicados, pero el issue 1136 (2026-12-21) avisa de posibles hallazgos aún sin detallar. El reporte 802 se cerró como falso positivo; en el código leído no hay shell=True.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/security-advisories (medido 2026-12-25)",
+          "github-api:repos/Panniantong/Agent-Reach/issues/1136 (medido 2026-12-25)",
+          "github-api:repos/Panniantong/Agent-Reach/issues/802 (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "sourceProvenance",
+        "availability": "available",
+        "score": 60,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Código abierto MIT, cuenta personal. Hay un paquete ajeno con el mismo nombre en PyPI y dominios parecidos; instala desde releases/latest.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/README.md",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/docs/install.md"
+        ]
+      },
+      {
+        "id": "securityHygiene",
+        "availability": "available",
+        "score": 60,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "SECURITY.md, archivos privados 0600, bloqueo de direcciones internas y pruebas. La extensión de OpenCLI se baja de la última release sin comprobar un hash.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/browser.py",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/tests/test_private_file_writes.py",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/tests/test_url_security.py"
+        ]
+      },
+      {
+        "id": "permissionTransparency",
+        "availability": "available",
+        "score": 50,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Documenta la copia de sesiones, pero la hace sola en el primer uso si la extensión está conectada. No explica que CloakBrowser es un navegador antidetección.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/skill/references/sessions.md",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/session_reuse.py",
+          "pypi:cloakbrowser/0.6.3 (leído 2026-12-25)"
+        ]
+      }
+    ],
+    "fit": [
+      {
+        "id": "capabilityGapCoverage",
+        "availability": "available",
+        "score": 50,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "La matriz registra una brecha de investigación con varias fuentes. Agent-Reach aporta acceso a plataformas, no método de investigación; varios canales son chinos.",
+        "evidenceRefs": [
+          "repo:docs/architecture/tooling-matrix.md:103",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/README.md"
+        ]
+      },
+      {
+        "id": "technicalCompatibility",
+        "availability": "available",
+        "score": 60,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Declara Claude Code y Codex, con CI en macOS. No se instaló ni se probó aquí.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/README.md",
+          "github-api:repos/Panniantong/Agent-Reach/commits/af15a76c4a/check-runs (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "incrementalValue",
+        "availability": "available",
+        "score": 35,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Web y GitHub ya están cubiertos por las herramientas de la sesión y gh. Agrega subtítulos de YouTube y sitios con login.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/channels/web.py",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/channels/github.py"
+        ]
+      },
+      {
+        "id": "adoptionSimplicity",
+        "availability": "available",
+        "score": 40,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Requiere uv; los canales con navegador suman Node, OpenCLI, CloakBrowser, una extensión y login.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/docs/install.md",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/tools.py"
+        ]
+      },
+      {
+        "id": "observedAdoption",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin uso registrado en VCX.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations (sin registro de agent-reach)"
+        ]
+      },
+      {
+        "id": "observedOutcome",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "No se ejecutó.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations (sin registro de agent-reach)"
+        ]
+      }
+    ],
+    "engineering": [
+      {
+        "id": "automatedVerification",
+        "availability": "available",
+        "score": 85,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Pruebas en Linux, macOS y Windows, todas en verde en el commit evaluado. Las unitarias bloquean la red.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/commits/af15a76c4a/check-runs (medido 2026-12-25)",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/tests/conftest.py"
+        ]
+      },
+      {
+        "id": "documentationQuality",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Instalación, sesiones, mantenimiento y errores documentados; las referencias de la skill están en chino.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/docs/install.md",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/skill/SKILL_en.md"
+        ]
+      },
+      {
+        "id": "versioningDiscipline",
+        "availability": "available",
+        "score": 80,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Releases, changelog y control de publicación.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/CHANGELOG.md",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/.github/release-acceptance.json"
+        ]
+      },
+      {
+        "id": "compatibilityEvidence",
+        "availability": "available",
+        "score": 70,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Python 3.10 a 3.13 en CI; versiones probadas de sus herramientas declaradas en el código.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/.github/workflows/pytest.yml",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/tools.py"
+        ]
+      },
+      {
+        "id": "dependencySimplicity",
+        "availability": "available",
+        "score": 35,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Cuatro dependencias directas y, según el canal, Node, OpenCLI, CloakBrowser, bili-cli, boss-agent-cli y ffmpeg.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/pyproject.toml",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/tools.py"
+        ]
+      }
+    ],
+    "sustainability": [
+      {
+        "id": "costPredictability",
+        "availability": "available",
+        "score": 75,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Gratis; depende de cupos anónimos de Jina y Exa. La nube del autor se cobra por uso y se sugiere una vez ante un bloqueo.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/channels/web.py",
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/runtime/cloud_hint.py"
+        ]
+      },
+      {
+        "id": "portability",
+        "availability": "available",
+        "score": 75,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "CLI con salida JSON, usable desde varios agentes.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/agent_reach/skill/SKILL_en.md"
+        ]
+      },
+      {
+        "id": "reversibility",
+        "availability": "available",
+        "score": 85,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Todo en ~/.agent-reach, con desinstalación y ensayo previo. Una sanción a una cuenta no se revierte desinstalando.",
+        "evidenceRefs": [
+          "github-raw:Panniantong/Agent-Reach/af15a76c4a1debb6246e5d99cef1af0535bd56e3/README.md"
+        ]
+      },
+      {
+        "id": "operatingOverhead",
+        "availability": "available",
+        "score": 35,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se rompe cuando cambian los sitios: Reddit con 403 aun con login (issue 1069). Sesiones que vencen y navegador que mantener.",
+        "evidenceRefs": [
+          "github-api:repos/Panniantong/Agent-Reach/issues/1069 (medido 2026-12-25)"
+        ]
+      }
+    ]
+  },
+  "confidenceInputs": {
+    "sourceReliability": 85
+  },
+  "riskFlags": {
+    "scopedLocalReadOnly": false,
+    "localWriteReversible": true,
+    "newLocalDependencies": true,
+    "networkAccess": true,
+    "credentialsAccess": true,
+    "sensitiveDataAccess": true,
+    "remoteWrite": false,
+    "broadScope": true,
+    "destructiveActions": false,
+    "elevatedPrivileges": false,
+    "irreversibleExternalPublication": false,
+    "knownCriticalVulnerability": false
+  },
+  "communitySnapshot": {
+    "state": "available",
+    "counts": {
+      "stars": 123596,
+      "forks": 11252,
+      "contributors": 65
+    },
+    "contributorsState": "available",
+    "raw": {
+      "fullName": "Panniantong/Agent-Reach",
+      "stars": 123596,
+      "forks": 11252,
+      "openIssues": 264,
+      "createdAt": "2026-02-24T02:10:24Z",
+      "pushedAt": "2026-12-24T13:38:02Z",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main"
+    },
+    "sourceUrl": "https://github.com/Panniantong/Agent-Reach",
+    "observedAt": "2026-12-25T16:46:34.000Z"
+  }
+}

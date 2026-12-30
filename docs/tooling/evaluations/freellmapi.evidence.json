@@ -1,0 +1,408 @@
+{
+  "candidate": {
+    "id": "freellmapi",
+    "type": "service",
+    "sourceUrl": "https://github.com/tashfeenahmed/freellmapi",
+    "evaluatedRef": "e7950f788f49bc773ca04916ca0ade78517db491"
+  },
+  "factors": {
+    "maintenance": [
+      {
+        "id": "activityRecency",
+        "availability": "available",
+        "score": 100,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Último commit el 2026-12-25.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/commits (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "releaseContinuity",
+        "availability": "available",
+        "score": 85,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Al menos 100 releases; varias por día en diciembre, señal también de inestabilidad.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/releases (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "commitContinuity",
+        "availability": "available",
+        "score": 90,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Los últimos 100 commits son de diciembre.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/commits?per_page=100 (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "responseHealth",
+        "availability": "available",
+        "score": 92,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Muestra de 15 issues cerrados con mediana de 16 horas; 48 abiertos.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/issues (medido 2026-12-25)"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "id": "vulnerabilityStatus",
+        "availability": "available",
+        "score": 72,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin advisories publicados y reporte privado habilitado. No equivale a una auditoría.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/security-advisories (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "sourceProvenance",
+        "availability": "available",
+        "score": 55,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "MIT, cuenta personal, menos de un año. Actualiza solo su catálogo desde el sitio del autor.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/README.md",
+          "github-api:repos/tashfeenahmed/freellmapi/ (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "securityHygiene",
+        "availability": "available",
+        "score": 75,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Claves cifradas con AES-256-GCM, puerto local por defecto, SECURITY.md y control de secretos.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/README.md",
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/SECURITY.md"
+        ]
+      },
+      {
+        "id": "permissionTransparency",
+        "availability": "available",
+        "score": 45,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Explica dónde guarda las claves, pero las consultas pueden ir a cualquiera de decenas de proveedores; al menos uno declara registrar prompts para entrenar.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/providers/01-supported-platforms.md",
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/architecture/00-high-level-index.md"
+        ]
+      }
+    ],
+    "fit": [
+      {
+        "id": "capabilityGapCoverage",
+        "availability": "available",
+        "score": 20,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "VCX no tiene una necesidad registrada de una pasarela de modelos; usa las suscripciones vigentes.",
+        "evidenceRefs": [
+          "repo:finops-policy.md",
+          "repo:docs/architecture/tooling-matrix.md"
+        ]
+      },
+      {
+        "id": "technicalCompatibility",
+        "availability": "available",
+        "score": 45,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se conecta con Claude Code y Codex, pero responde un modelo gratuito aunque el nombre diga Claude.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/README.md"
+        ]
+      },
+      {
+        "id": "incrementalValue",
+        "availability": "available",
+        "score": 20,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Más tokens, con modelos variables y peores al avanzar el día. El cuello de botella es la calidad aceptada, no los tokens.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/architecture/00-high-level-index.md",
+          "repo:finops-policy.md"
+        ]
+      },
+      {
+        "id": "adoptionSimplicity",
+        "availability": "available",
+        "score": 35,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Servicio local más una cuenta y una clave por proveedor.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/install/01-install.md"
+        ]
+      },
+      {
+        "id": "observedAdoption",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin uso registrado en VCX.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations"
+        ]
+      },
+      {
+        "id": "observedOutcome",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "No se ejecutó.",
+        "evidenceRefs": [
+          "repo:docs/tooling/evaluations"
+        ]
+      }
+    ],
+    "engineering": [
+      {
+        "id": "automatedVerification",
+        "availability": "available",
+        "score": 80,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "CI amplia; controles en verde en el commit evaluado.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/commits/HEAD/check-runs (medido 2026-12-25)",
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/.github/workflows/ci.yml"
+        ]
+      },
+      {
+        "id": "documentationQuality",
+        "availability": "available",
+        "score": 85,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Documentación extensa y franca sobre sus límites y las condiciones de los proveedores.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/architecture/00-high-level-index.md"
+        ]
+      },
+      {
+        "id": "versioningDiscipline",
+        "availability": "available",
+        "score": 65,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Versiones y changelog, pero cambia varias veces por día.",
+        "evidenceRefs": [
+          "github-api:repos/tashfeenahmed/freellmapi/releases (medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "compatibilityEvidence",
+        "availability": "available",
+        "score": 70,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Genera configuración para muchos clientes; probado en varios sistemas.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/clients/01-agent-clients.md"
+        ]
+      },
+      {
+        "id": "dependencySimplicity",
+        "availability": "available",
+        "score": 35,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Servidor, base SQLite, panel web, CLI y decenas de proveedores externos.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/architecture/00-high-level-index.md"
+        ]
+      }
+    ],
+    "sustainability": [
+      {
+        "id": "costPredictability",
+        "availability": "available",
+        "score": 55,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Gratis, con catálogo al día por 19 USD al año. Los cupos gratuitos cambian sin aviso.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/README.md"
+        ]
+      },
+      {
+        "id": "portability",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "API compatible con OpenAI y Anthropic.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/README.md"
+        ]
+      },
+      {
+        "id": "reversibility",
+        "availability": "available",
+        "score": 65,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se elimina el contenedor, pero hay que dar de baja cuentas y claves; lo enviado a los proveedores no se recupera.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/install/01-install.md"
+        ]
+      },
+      {
+        "id": "operatingOverhead",
+        "availability": "available",
+        "score": 25,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Mantener claves, cupos, proveedores caídos y versiones diarias.",
+        "evidenceRefs": [
+          "github-raw:tashfeenahmed/freellmapi/e7950f788f49bc773ca04916ca0ade78517db491/docs/en/architecture/00-high-level-index.md"
+        ]
+      }
+    ]
+  },
+  "confidenceInputs": {
+    "sourceReliability": 85
+  },
+  "riskFlags": {
+    "scopedLocalReadOnly": false,
+    "localWriteReversible": true,
+    "newLocalDependencies": true,
+    "networkAccess": true,
+    "credentialsAccess": true,
+    "sensitiveDataAccess": true,
+    "remoteWrite": false,
+    "broadScope": true,
+    "destructiveActions": false,
+    "elevatedPrivileges": false,
+    "irreversibleExternalPublication": false,
+    "knownCriticalVulnerability": false
+  },
+  "communitySnapshot": {
+    "state": "available",
+    "counts": {
+      "stars": 68930,
+      "forks": 10584,
+      "contributors": 177
+    },
+    "contributorsState": "available",
+    "raw": {
+      "fullName": "tashfeenahmed/freellmapi",
+      "stars": 68930,
+      "forks": 10584,
+      "openIssues": 48,
+      "createdAt": "2026-04-21T13:38:59Z",
+      "pushedAt": "2026-12-25T15:16:21Z",
+      "license": "MIT",
+      "archived": false,
+      "defaultBranch": "main"
+    },
+    "sourceUrl": "https://github.com/tashfeenahmed/freellmapi",
+    "observedAt": "2026-12-25T16:46:37.000Z"
+  }
+}

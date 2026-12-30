@@ -1,0 +1,397 @@
+{
+  "candidate": {
+    "id": "claude-code-setup-brix-role",
+    "type": "plugin",
+    "sourceUrl": "https://github.com/anthropics/claude-plugins-official",
+    "evaluatedRef": "c9308d8f85c0dd11919e9c9620743e5246980241"
+  },
+  "factors": {
+    "maintenance": [
+      {
+        "id": "activityRecency",
+        "availability": "available",
+        "score": 82,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Último cambio de la ruta el 2026-12-03 (22 días). La actividad del repositorio no se atribuye al plugin.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/commits?path=plugins/claude-code-setup (8 commits: 2026-01-16 a 2026-12-03; 1 en los últimos 90 días; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "releaseContinuity",
+        "availability": "available",
+        "score": 25,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin releases ni tags; plugin.json declara versión (1.0.0 a 1.0.1).",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/releases y /tags (0 y 0; medido 2026-12-25)",
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/plugin.json"
+        ]
+      },
+      {
+        "id": "commitContinuity",
+        "availability": "available",
+        "score": 45,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "8 commits en la ruta en 12 meses, 5 de ellos en enero; 1 en los últimos 90 días.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/commits?path=plugins/claude-code-setup (8 commits: 2026-01-16 a 2026-12-03; 1 en los últimos 90 días; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "responseHealth",
+        "availability": "available",
+        "score": 25,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Defectos del plugin reportados desde septiembre siguen abiertos; muestra de issues cerrados del repositorio con mediana superior a 40 días.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/issues/7425, 6369, 6341, 6263, 6029 (abiertos; leídos 2026-12-25)",
+          "github-api:search/issues repo:anthropics/claude-plugins-official is:issue is:closed (muestra de 10; medido 2026-12-25)"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "id": "vulnerabilityStatus",
+        "availability": "available",
+        "score": 90,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin código ejecutable, hooks ni MCP propios; 0 advisories publicados. Refleja ausencia de código, no una auditoría.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/security-advisories (0; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "sourceProvenance",
+        "availability": "available",
+        "score": 90,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Plugin interno de Anthropic, en su marketplace oficial, con Apache-2.0 en la carpeta.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)",
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/LICENSE"
+        ]
+      },
+      {
+        "id": "securityHygiene",
+        "availability": "available",
+        "score": 55,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Validación de plugins, licencias y CodeQL en CI; scan-plugins deshabilitado y sin SECURITY.md en el perfil de comunidad (37 %).",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/actions/workflows (validate-plugins, validate-licenses, check-version-bumps, codeql activos; scan-plugins disabled_manually; medido 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/community/profile (health=37; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "permissionTransparency",
+        "availability": "available",
+        "score": 50,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se declara de solo lectura, pero lo sostiene solo el texto: pide Bash y usa la clave `tools:`, cuya eficacia como restricción en una skill cuestiona el issue 6369. Además invita a buscar en la web.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/issues/7425, 6369, 6341, 6263, 6029 (abiertos; leídos 2026-12-25)"
+        ]
+      }
+    ],
+    "fit": [
+      {
+        "id": "capabilityGapCoverage",
+        "availability": "available",
+        "score": 65,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Rol propuesto: revisar proyectos y recomendar herramientas dentro de Brix. Brix no tiene esa capacidad; `tool score` solo puntúa una candidata ya elegida. La skill cubre la recomendación, pero no el control de reglas ni la admisión.",
+        "evidenceRefs": [
+          "local-read:brix/README.md y ayuda de la CLI (sin comando de recomendación; consultado 2026-12-25)",
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "technicalCompatibility",
+        "availability": "available",
+        "score": 45,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Funciona en Claude Code. Solo explora la raíz: en VCX no hay package.json y no detecta los productos anidados. En la raíz de Teyst sí detecta React, ESLint y Prettier. No contempla Codex ni AGENTS.md.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/issues/7425, 6369, 6341, 6263, 6029 (abiertos; leídos 2026-12-25)",
+          "local-read:raíz de vcx (sin manifiesto) y solera/teyst (package.json, eslint.config.mjs, .prettierrc.json, tsconfig.json; consultado 2026-12-25)"
+        ]
+      },
+      {
+        "id": "incrementalValue",
+        "availability": "available",
+        "score": 25,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "En la prueba, el pedido corto igualó o superó a la skill: mismas ideas centrales y además controles basados en las reglas del proyecto. La skill no aportó la configuración de los hooks y dio un comando de MCP inválido.",
+        "evidenceRefs": [
+          "local-run:prueba A/B del 2026-12-25 sobre solera/teyst: misma tarea, dos subagentes sonnet, uno con la skill y otro con un pedido corto; una corrida por brazo, sin web",
+          "local-run:claude 2.1.358: `claude mcp add context7` responde «missing required argument 'commandOrUrl'»; `claude --help` no lista --mcp-debug (2026-12-25)"
+        ]
+      },
+      {
+        "id": "adoptionSimplicity",
+        "availability": "available",
+        "score": 90,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Un plugin sin dependencias ni configuración.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "observedAdoption",
+        "availability": "unavailable",
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin evaluación ni uso registrado en VCX.",
+        "evidenceRefs": [
+          "local-read:docs/tooling/evaluations/ y docs/tooling/score-runs.jsonl (sin el candidato; consultado 2026-12-25)"
+        ]
+      },
+      {
+        "id": "observedOutcome",
+        "availability": "available",
+        "score": 40,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Una corrida: produjo un informe utilizable, pero el agente suplió configuración, comando y control de reglas. Muestra de uno, sin evaluador ciego.",
+        "evidenceRefs": [
+          "local-run:prueba A/B del 2026-12-25 sobre solera/teyst: misma tarea, dos subagentes sonnet, uno con la skill y otro con un pedido corto; una corrida por brazo, sin web"
+        ]
+      }
+    ],
+    "engineering": [
+      {
+        "id": "automatedVerification",
+        "availability": "available",
+        "score": 30,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "CI valida estructura y licencias; sin pruebas ni evals de la calidad de las recomendaciones.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/actions/workflows (validate-plugins, validate-licenses, check-version-bumps, codeql activos; scan-plugins disabled_manually; medido 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "documentationQuality",
+        "availability": "available",
+        "score": 50,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Clara y ordenada, pero con instrucciones vencidas: `claude mcp add context7` falla y `--mcp-debug` no figura en la ayuda de la CLI actual.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)",
+          "local-run:claude 2.1.358: `claude mcp add context7` responde «missing required argument 'commandOrUrl'»; `claude --help` no lista --mcp-debug (2026-12-25)"
+        ]
+      },
+      {
+        "id": "versioningDiscipline",
+        "availability": "available",
+        "score": 40,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Versión declarada, sin tags ni changelog; el commit de mayo de 2026 cambió contenido sin subir versión.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/commits?path=plugins/claude-code-setup (8 commits: 2026-01-16 a 2026-12-03; 1 en los últimos 90 días; medido 2026-12-25)",
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/plugin.json"
+        ]
+      },
+      {
+        "id": "compatibilityEvidence",
+        "availability": "available",
+        "score": 25,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "No declara versión mínima de Claude Code y contiene comandos incompatibles con la 2.1.358.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)",
+          "local-run:claude 2.1.358: `claude mcp add context7` responde «missing required argument 'commandOrUrl'»; `claude --help` no lista --mcp-debug (2026-12-25)"
+        ]
+      },
+      {
+        "id": "dependencySimplicity",
+        "availability": "available",
+        "score": 98,
+        "method": "metric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Cero dependencias.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)"
+        ]
+      }
+    ],
+    "sustainability": [
+      {
+        "id": "costPredictability",
+        "availability": "available",
+        "score": 92,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Gratuito y Apache-2.0; consume tokens del plan existente. Algunos MCP que recomienda pueden tener costo propio.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/LICENSE",
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "portability",
+        "availability": "available",
+        "score": 70,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Markdown reutilizable, pero el contenido es específico de Claude Code.",
+        "evidenceRefs": [
+          "github-raw:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241/plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md (11171 bytes; leído completo; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "reversibility",
+        "availability": "available",
+        "score": 95,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Se desinstala sin dejar configuración propia.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)"
+        ]
+      },
+      {
+        "id": "operatingOverhead",
+        "availability": "available",
+        "score": 80,
+        "method": "rubric",
+        "assessor": {
+          "type": "model",
+          "version": "claude-opus-5-6",
+          "promptVersion": "1.0.0"
+        },
+        "rationale": "Sin servicios; exige verificar cada comando recomendado porque el catálogo envejece.",
+        "evidenceRefs": [
+          "github-api:repos/anthropics/claude-plugins-official/issues/7425, 6369, 6341, 6263, 6029 (abiertos; leídos 2026-12-25)",
+          "github-api:repos/anthropics/claude-plugins-official/git/trees/c9308d8f85c0dd11919e9c9620743e5246980241?recursive=1 (SKILL.md, 5 referencias, README, LICENSE, plugin.json, 1 PNG; medido 2026-12-25)"
+        ]
+      }
+    ]
+  },
+  "confidenceInputs": {
+    "sourceReliability": 90
+  },
+  "riskFlags": {
+    "scopedLocalReadOnly": true,
+    "localWriteReversible": false,
+    "newLocalDependencies": false,
+    "networkAccess": true,
+    "credentialsAccess": false,
+    "sensitiveDataAccess": false,
+    "remoteWrite": false,
+    "broadScope": false,
+    "destructiveActions": false,
+    "elevatedPrivileges": false,
+    "irreversibleExternalPublication": false,
+    "knownCriticalVulnerability": false
+  }
+}

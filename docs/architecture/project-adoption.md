@@ -1,8 +1,19 @@
-# Adopción de VCX en un proyecto nuevo
+# Adopción de VCF en un proyecto nuevo
 
-Fecha: 2026-11-16. Estado: **propuesta**, no ratificada. El usuario pidió el checklist en un chat con Claude, ante «¿Escribo el checklist de adopción para un proyecto nuevo?», con la respuesta «Sí, escribirlo». Este documento reconstruye lo que ya funciona en los proyectos de Solera (Teyst, Melquisedec, Salmanazar, Pinot Index y Tintum): no agrega reglas, solo enlaza las decisiones que las fijan. No autoriza crear repositorios, desplegar ni gastar; cada uno de esos actos conserva su autorización propia, según VCX-P7.
+Propuesta de adopción. Antecedente del 16 de noviembre de 2026. El ejemplo es ficticio. Requiere autorización independiente para crear repositorios, desplegar o gastar (VCX-P7).
 
 No existe un instalador, generador ni `brix init`. Todo se hace a mano. Recién conviene automatizarlo después de aplicar este checklist a un segundo proyecto y medir qué pasos se repiten sin cambios (VCX-P3).
+
+## Portabilidad del marco
+
+El Owner prioriza poder desplegar VCF (*Vibe Coding Framework*) automáticamente en otro equipo físico mediante asistentes. El [flujo de instalación propuesto](resource-stewardship.md#despliegue-guiado-en-otro-equipo-físico) prepara el entorno. Este checklist cubre la adopción por un proyecto. Resolver los componentes en `Framework/`. Seleccionar el cliente autorizado y resolver `Portfolios/`, `Config/` y `Work/` desde `Customers/<customer>/`. No deducir el portfolio a partir del directorio de instalación.
+
+### Controles para un portfolio con varios productos
+
+- [ ] Confirmar el portfolio activo y los permisos del cliente antes de seleccionar repositorios.
+- [ ] Revisar el [mapa de relaciones](interoperability.md#relaciones-entre-productos-del-cliente), versiones y fuentes de restauración. Identificar las dependencias mínimas para recuperar un solo producto.
+- [ ] Verificar la carga de instrucciones fuera de la raíz de VCF. Probar una operación de extremo a extremo y registrar qué sucede si falta una dependencia.
+- [ ] Reinstalar en un entorno de prueba y comparar la integridad de los tres directorios del cliente. Conservar los borradores locales.
 
 ## Qué viaja y qué no
 
@@ -15,22 +26,24 @@ No existe un instalador, generador ni `brix init`. Todo se hace a mano. Recién 
 | Admisiones de tooling | **No viajan.** Se consultan en su registro | [docs/tooling/evaluations/](../tooling/evaluations/) y la [matriz](tooling-matrix.md) |
 | Configuración local (`.claude/`, MCP del proyecto, `.env`, secretos de CI) | **No viaja.** Se declara de nuevo en cada repositorio | Cada proyecto |
 
-## Caso A · proyecto nuevo dentro de Solera
+## Caso A · producto del portfolio PortfolioA de ClienteA
+
+ClienteA y PortfolioA son identificadores ficticios. Solera, sistema de crianza por incorporación gradual, representa el registro privado de iniciativas. Las rutas de ejemplo son propuestas y requieren validar la migración.
 
 Todos los pasos se ejecutan en el repositorio del proyecto. La raíz `vcx` no se toca, salvo para registrar decisiones.
 
 ### 1. Identidad y ubicación
 
-- [ ] Elegir el identificador técnico según el [criterio de nombres](../naming.md). El repositorio se llama `denispaiva/solera-<proyecto>` y el checkout queda en `vcx/solera/<proyecto>/` (VCX-D057).
+- [ ] Elegir el identificador técnico según el [criterio de nombres](../naming.md). El repositorio conserva su nombre remoto autorizado. Para un proyecto nuevo aplicar la convención aprobada por el cliente. El checkout queda en `Customers/ClienteA/Portfolios/PortfolioA/products/<proyecto>/` en el diseño objetivo. La ruta de origen de VCX-D057 sigue en uso hasta la migración.
 - [ ] Comprobar que el nombre esté libre en GitHub, en solo lectura.
 - [ ] Crear el repositorio **privado** (VCX-D032: las instancias y los proyectos nunca se vuelven públicos). *Requiere autorización.*
 - [ ] Si va a tener CI con acceso a la nube, atar WIF a `repository_id`, no al nombre, para que un renombre no corte el deploy (VCX-D057).
 
-**Verificación:** `git -C vcx/solera/<proyecto> remote get-url origin` devuelve `solera-<proyecto>`, y `vcx/solera/.gitignore` ignora la carpeta.
+**Verificación:** desde la raíz elegida, `git -C "Customers/ClienteA/Portfolios/PortfolioA/products/<proyecto>" remote get-url origin` identifica el repositorio esperado y el Git del portfolio excluye la copia de trabajo del producto.
 
 ### 2. Instrucciones y principios
 
-- [ ] Escribir un `AGENTS.md` con la misión, la visión y el estado del proyecto, más una sección «Principios transversales de VCX» que diga: *Copia derivada de `vcx/AGENTS.md`, versión documental `<versión>`, `<fecha>`. No es una fuente independiente: se actualiza desde el origen, de forma explícita.* Debajo, el texto de VCX-P1 a P9 sin cambios.
+- [ ] Escribir un `AGENTS.md` con la misión, la visión y el estado del proyecto, más una sección «Principios transversales de VCF» que diga: *Copia derivada de `vcx/AGENTS.md`, versión documental `<versión>`, `<fecha>`. No es una fuente independiente: se actualiza desde el origen, de forma explícita.* Debajo, el texto de VCX-P1 a P9 sin cambios.
 - [ ] Escribir un `CLAUDE.md` que contenga solo `@AGENTS.md`.
 
 **Verificación:** abrir una sesión nueva **desde la carpeta del proyecto** y pedir que cite VCX-P5. Hay que comprobar la carga en el IDE que se use; la carpeta padre no garantiza que se herede (ver [interoperabilidad](interoperability.md#preparación-de-productos-independientes)). En Codex: `codex debug prompt-input`.
@@ -72,22 +85,22 @@ Todos los pasos se ejecutan en el repositorio del proyecto. La raíz `vcx` no se
 
 - [ ] Si el proyecto nace de una idea, seguir el [ingreso](https://github.com/denispaiva/blends/blob/main/docs/idea-intake.md): primero la plantilla de idea, después el consejo y la confirmación humana. Recién entonces se registra como iniciativa.
 - [ ] Crear `.roadmap.json` copiando la estructura de un proyecto existente. Hoy su esquema lo consume `brix finops`, y su definición canónica sigue en el kernel del precursor.
-- [ ] Agregar la fila al cuadro «Proyectos» del README de Solera.
+- [ ] Agregar la fila al cuadro de proyectos del portfolio elegido.
 
-**Verificación:** el proyecto figura en el README de Solera y su `.roadmap.json` pasa la validación del paso 8.
+**Verificación:** el proyecto figura en el README del portfolio elegido y su `.roadmap.json` pasa la validación del paso 8.
 
 ### 8. FinOps
 
 - [ ] Crear `finops/billing-ledger.json` con los providers del proyecto. Lo que ya está en el ledger compartido no se cuenta dos veces.
 - [ ] Declarar los límites de consumo antes de comprometer recursos (VCX-P8). Los pagos reales van al ledger privado, fuera de los repos (VCX-D042).
 
-**Verificación:** `brix finops validate finops/billing-ledger.json`, y desde Solera `brix finops validate --portfolio .`.
+**Verificación:** `brix finops validate finops/billing-ledger.json`, y desde el portfolio seleccionado `brix finops validate --portfolio .`.
 
 ### 9. CI
 
 - [ ] `brix ci --watch <globs> --entrypoint <ruta>` genera `.github/workflows/ci.yml`. Agregar tests, lint y la validación del ledger.
 - [ ] Los runners de un repositorio privado consumen cuota de Actions (VCX-D032). Hay que medir el costo antes de agregar jobs pesados.
-- [ ] Si hay deploys: grupo de concurrencia por target y guardas de ref, CI verde y duplicados, como en Teyst.
+- [ ] Si hay deploys: grupo de concurrencia por target y guardas de ref, CI verde y duplicados.
 
 **Verificación:** el primer push dispara el workflow y pasa.
 
@@ -100,7 +113,7 @@ Todos los pasos se ejecutan en el repositorio del proyecto. La raíz `vcx` no se
 
 ## Caso B · otro equipo u otro portfolio
 
-Una instancia de Cellar por workspace (VCX-D036): otro equipo arma su propio `vcx/`, con su instancia propia. Antes de aplicar el caso A:
+Cada portfolio mantiene su propia instancia de Cellar y su contexto. Una instalación puede conectar varios portfolios autorizados. Los nombres del caso A son ejemplos del equipo de origen. Antes de aplicar el caso A:
 
 - [ ] Resolver y registrar cómo recibe los principios: fuente, revisión, quién aprueba las actualizaciones y qué pasa si la fuente no está disponible. Es el [disparador de VCX-D023](interoperability.md#distribución-de-principios-a-instancias-externas). El mecanismo sigue sin elegirse (VCX-D008); la copia derivada del paso 2 alcanza si se registra como decisión.
 - [ ] Crear el repositorio de la instancia desde la [plantilla de Cellar](https://github.com/denispaiva/cellar/blob/main/templates/cellar/README.md), con su identidad, custodia y recuperación.

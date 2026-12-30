@@ -1,0 +1,35 @@
+{
+  "candidate": {
+    "id": "elephant-goldfish-model",
+    "type": "plugin",
+    "sourceUrl": "https://github.com/google/elephant-goldfish-model",
+    "evaluatedRef": "b60338cdfbccfd2783ada25473513f3b2a20ac5f"
+  },
+  "observedAt": "2026-12-25T16:46:39.000Z",
+  "overallScore": 76.06809134839065,
+  "evidenceCoverage": 95,
+  "factorScores": {
+    "community": 75.84045674195326,
+    "maintenance": 78.55,
+    "security": 85.5,
+    "fit": 64.8,
+    "engineering": 75.05,
+    "sustainability": 78
+  },
+  "formulaVersion": "1.6.0",
+  "confidenceScore": 94,
+  "confidence": "high",
+  "riskLevel": "medium",
+  "baselineRecommendation": "advance",
+  "status": "rejected",
+  "sourceEvidence": "../../docs/tooling/evaluations.md#elephant-goldfish-model",
+  "evidenceInputRef": "docs/tooling/evaluations/elephant-goldfish-model.evidence.json",
+  "expiresAt": "2027-03-25T16:46:39.000Z",
+  "communityEvidenceNote": null,
+  "humanDecision": {
+    "status": "rejected",
+    "decidedBy": "Denis Paiva",
+    "decidedAt": "2026-12-25T16:46:42.218Z",
+    "rationale": "Decisión de Denis Paiva en el chat de Claude Code del 2026-12-25: «Elephant-Goldfish: OK a tu propuesta», un piloto con la regla de descartarla si no superaba a un pedido corto. Detectó 4 de 9 defectos conocidos, igual que la mejor corrida corta, con unas siete veces sus tokens. Un solo diseño; no se probaron egm-draft, egm-brainstorm ni egm-drift-report"
+  }
+}
